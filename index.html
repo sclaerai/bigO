@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>bigO — AI Productivity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --white: #ffffff;
+    --off: #f8f7f4;
+    --ink: #111110;
+    --ink-2: #3a3a38;
+    --ink-3: #7a7a76;
+    --ink-4: #c0bfba;
+    --accent: #1a1a18;
+    --rule: #e8e6e1;
+    --gold: #b8933a;
+    --gold-lt: #f5edda;
+    --r: 6px;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--white);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    display: flex; align-items: baseline; gap: 1px;
+  }
+  .nav-logo .o-ring {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    margin-left: 1px;
+    transform: translateY(1px);
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 13px;
+    color: var(--ink-3);
+    text-decoration: none;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-cta {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .btn-ghost {
+    font-size: 13px; color: var(--ink); text-decoration: none;
+    padding: 7px 18px;
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    transition: border-color 0.2s, background 0.2s;
+    font-family: var(--font-body);
+    cursor: pointer; background: transparent;
+  }
+  .btn-ghost:hover { border-color: var(--ink-3); background: var(--off); }
+
+  .btn-solid {
+    font-size: 13px; color: var(--white); text-decoration: none;
+    padding: 7px 18px;
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: var(--r);
+    transition: background 0.2s;
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+  .btn-solid:hover { background: var(--ink-2); }
+
+  /* ── HERO ── */
+  .hero {
+    padding-top: 140px;
+    padding-bottom: 100px;
+    max-width: 900px;
+    margin: 0 auto;
+    padding-left: 48px;
+    padding-right: 48px;
+    text-align: left;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block; width: 20px; height: 1px; background: var(--ink-4);
+  }
+
+  .hero-h1 {
+    font-family: var(--font-display);
+    font-size: clamp(46px, 7vw, 80px);
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    color: var(--ink);
+    margin-bottom: 28px;
+    max-width: 720px;
+  }
+
+  .hero-h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--ink-3);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 500;
+    color: var(--white);
+    background: var(--ink);
+    padding: 12px 28px;
+    border-radius: var(--r);
+    text-decoration: none;
+    border: 1px solid var(--ink);
+    transition: background 0.2s;
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--ink-2); }
+  .btn-primary .arrow { font-size: 16px; transition: transform 0.2s; }
+  .btn-primary:hover .arrow { transform: translateX(3px); }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px;
+    color: var(--ink-3);
+    text-decoration: none;
+    padding: 12px 0;
+    transition: color 0.2s;
+    font-family: var(--font-body);
+    cursor: pointer;
+    background: none; border: none;
+  }
+  .btn-secondary:hover { color: var(--ink); }
+
+  .hero-rule {
+    margin-top: 80px;
+    border: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ── TRUSTED BAR ── */
+  .trust {
+    padding: 40px 48px;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+  }
+  .trust-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-4);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .trust-logos {
+    display: flex; gap: 36px; align-items: center; flex-wrap: wrap;
+  }
+  .trust-logo {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--ink-4);
+    font-style: italic;
+    letter-spacing: -0.3px;
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 48px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-tag span { color: var(--gold); }
+
+  .section-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+    margin-bottom: 48px;
+    color: var(--ink);
+    max-width: 500px;
+  }
+
+  /* ── FEATURES ── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  .feat {
+    background: var(--white);
+    padding: 36px 32px;
+    transition: background 0.2s;
+  }
+  .feat:hover { background: var(--off); }
+
+  .feat-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-4);
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+
+  .feat-icon {
+    width: 36px; height: 36px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+
+  .feat h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+    margin-bottom: 10px;
+    font-weight: 400;
+  }
+
+  .feat p {
+    font-size: 14px;
+    color: var(--ink-3);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ── METRICS ── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  .metric {
+    padding: 40px 36px;
+    border-right: 1px solid var(--rule);
+    position: relative;
+  }
+  .metric:last-child { border-right: none; }
+
+  .metric-num {
+    font-family: var(--font-display);
+    font-size: 52px;
+    letter-spacing: -2px;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .metric-num sup {
+    font-size: 24px;
+    letter-spacing: -0.5px;
+    vertical-align: super;
+  }
+
+  .metric-label {
+    font-size: 13px;
+    color: var(--ink-3);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    border-bottom: 1px solid var(--rule);
+    background: var(--white);
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .step:last-child { border-bottom: none; }
+  .step:hover { background: var(--off); }
+
+  .step-num {
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 28px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-4);
+    border-right: 1px solid var(--rule);
+  }
+
+  .step-content {
+    padding: 28px 32px;
+  }
+
+  .step-content h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 6px;
+    font-weight: 400;
+    letter-spacing: -0.2px;
+  }
+
+  .step-content p {
+    font-size: 14px;
+    color: var(--ink-3);
+    font-weight: 300;
+    line-height: 1.65;
+  }
+
+  /* ── PRICING ── */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .plan {
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    padding: 32px 28px;
+    background: var(--white);
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .plan:hover { border-color: var(--ink-4); }
+
+  .plan.featured {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .plan-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--gold);
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-bottom: 20px;
+  }
+
+  .plan-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+
+  .plan-price {
+    font-family: var(--font-mono);
+    font-size: 32px;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .plan-price sub { font-size: 14px; letter-spacing: 0; }
+
+  .plan-period {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 28px;
+  }
+  .plan.featured .plan-period { color: rgba(255,255,255,0.5); }
+
+  .plan-divider {
+    height: 1px;
+    background: var(--rule);
+    margin-bottom: 24px;
+  }
+  .plan.featured .plan-divider { background: rgba(255,255,255,0.15); }
+
+  .plan-features {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .plan-features li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px;
+    color: var(--ink-3);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  .plan.featured .plan-features li { color: rgba(255,255,255,0.7); }
+
+  .plan-features li::before {
+    content: '–';
+    color: var(--ink-4);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .plan.featured .plan-features li::before { color: rgba(255,255,255,0.3); }
+
+  .plan-cta {
+    display: block; text-align: center;
+    font-size: 13px; font-weight: 500;
+    padding: 10px 20px;
+    border-radius: var(--r);
+    text-decoration: none;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+    cursor: pointer;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    background: var(--white);
+  }
+  .plan-cta:hover { border-color: var(--ink-3); background: var(--off); }
+
+  .plan.featured .plan-cta {
+    background: var(--white);
+    color: var(--ink);
+    border-color: var(--white);
+  }
+  .plan.featured .plan-cta:hover { background: var(--off); }
+
+  /* ── TESTIMONIAL ── */
+  .testimonial-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 48px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .testimonial {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .testimonial-left {
+    position: sticky;
+    top: 80px;
+  }
+
+  .testimonial-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .testimonial-h2 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.8px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .quote-block {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .quote-block:first-child { padding-top: 0; border-top: 1px solid var(--rule); }
+
+  .quote-text {
+    font-family: var(--font-display);
+    font-size: 19px;
+    color: var(--ink);
+    line-height: 1.5;
+    letter-spacing: -0.3px;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .quote-author {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .quote-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--off);
+    border: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  .quote-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .quote-role { font-size: 12px; color: var(--ink-3); font-weight: 300; }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 48px 120px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cta-inner {
+    background: var(--ink);
+    border-radius: 12px;
+    padding: 64px 60px;
+    display: flex; align-items: center; justify-content: space-between; gap: 40px;
+    flex-wrap: wrap;
+  }
+
+  .cta-left {}
+
+  .cta-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .cta-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 36px);
+    color: var(--white);
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+  }
+  .cta-h2 em { font-style: italic; color: rgba(255,255,255,0.45); }
+
+  .cta-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+
+  .cta-btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 500;
+    color: var(--ink);
+    background: var(--white);
+    padding: 12px 24px;
+    border-radius: var(--r);
+    text-decoration: none;
+    border: 1px solid var(--white);
+    transition: background 0.2s;
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+  .cta-btn-primary:hover { background: var(--off); }
+
+  .cta-btn-ghost {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    padding: 12px 0;
+    font-family: var(--font-body);
+    cursor: pointer; border: none; background: none;
+    transition: color 0.2s;
+  }
+  .cta-btn-ghost:hover { color: var(--white); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--rule);
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 48px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--ink);
+    display: flex; align-items: baseline; gap: 2px;
+  }
+
+  .footer-links {
+    display: flex; gap: 28px; list-style: none;
+  }
+  .footer-links a {
+    font-size: 12px; color: var(--ink-4); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--ink-3); }
+
+  .footer-copy {
+    font-family: var(--font-mono);
+    font-size: 11px; color: var(--ink-4);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow { animation: fadeUp 0.6s ease both; }
+  .hero-h1      { animation: fadeUp 0.6s 0.1s ease both; }
+  .hero-sub     { animation: fadeUp 0.6s 0.2s ease both; }
+  .hero-actions { animation: fadeUp 0.6s 0.3s ease both; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    nav { padding: 0 24px; }
+    .hero, .section, .testimonial-section, .cta-section, footer { padding-left: 24px; padding-right: 24px; }
+    .features-grid, .pricing-grid, .metrics { grid-template-columns: 1fr; }
+    .metrics .metric { border-right: none; border-bottom: 1px solid var(--rule); }
+    .testimonial { grid-template-columns: 1fr; }
+    .testimonial-left { position: static; }
+    .cta-inner { padding: 40px 28px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    big<div class="o-ring">O</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Stories</a></li>
+  </ul>
+  <div class="nav-cta">
+    <button class="btn-ghost">Sign in</button>
+<button class="btn-solid" onclick="window.location.href='final.html'">
+    Start free
+</button>  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">AI Productivity Platform</div>
+  <h1 class="hero-h1">Work at the speed<br>of <em>thought.</em></h1>
+  <p class="hero-sub">bigO eliminates the friction between your ideas and their execution — intelligently automating the work that slows you down.</p>
+  <div class="hero-actions">
+    <button class="btn-primary">Get started free <span class="arrow">→</span></button>
+    <button class="btn-secondary">See a 2-min demo ↗</button>
+  </div>
+  <hr class="hero-rule">
+</section>
+
+<!-- TRUSTED BAR -->
+<div class="trust" style="border-top: none;">
+  <div class="trust-label">Trusted by teams at</div>
+  <div class="trust-logos">
+    <div class="trust-logo">Stripe</div>
+    <div class="trust-logo">Linear</div>
+    <div class="trust-logo">Vercel</div>
+    <div class="trust-logo">Loom</div>
+    <div class="trust-logo">Figma</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-tag"><span>01</span> What bigO does</div>
+  <h2 class="section-h2">Every tool you need, nothing you don't.</h2>
+
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-num">F–01</div>
+      <div class="feat-icon">✦</div>
+      <h3>Intelligent drafting</h3>
+      <p>Context-aware writing that matches your voice and adapts to any format — emails, docs, briefs, specs.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">F–02</div>
+      <div class="feat-icon">◎</div>
+      <h3>Deep research</h3>
+      <p>Synthesises across your knowledge base and the web in seconds. No more 30-tab research sessions.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">F–03</div>
+      <div class="feat-icon">⊞</div>
+      <h3>Workflow automation</h3>
+      <p>Build multi-step automations without code. Connect your stack and let bigO handle the repetition.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-num">F–04</div>
+      <div class="feat-icon">◈</div>
+      <h3>Team memory</h3>
+      <p>A shared, living knowledge layer that gets smarter with every decision your team makes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section class="section" style="padding-top: 0; border-top: none;">
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-num">4<sup>×</sup></div>
+      <div class="metric-label">faster document<br>turnaround on average</div>
+    </div>
+    <div class="metric">
+      <div class="metric-num">12<sup>ms</sup></div>
+      <div class="metric-label">median response<br>latency, globally</div>
+    </div>
+    <div class="metric">
+      <div class="metric-num">99<sup>%</sup></div>
+      <div class="metric-label">uptime SLA across<br>all plans</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-tag"><span>02</span> How it works</div>
+  <h2 class="section-h2">From input to output in three steps.</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>Connect your workspace</h3>
+        <p>Link Notion, Slack, Gmail, Linear, and 60+ other tools. bigO reads the context you already have — no manual setup required.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Define your intent</h3>
+        <p>Type naturally or pick from pre-built workflows. bigO understands nuance, scope, and priority without lengthy prompting.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Review and ship</h3>
+        <p>Every output is editable, exportable, and ready to go. bigO explains its reasoning so you stay in control.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="section-tag"><span>03</span> Pricing</div>
+  <h2 class="section-h2">Simple, honest pricing.</h2>
+
+  <div class="pricing-grid">
+    <div class="plan">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">$0<sub>/mo</sub></div>
+      <div class="plan-period">Forever free, no card needed</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>50 AI tasks per month</li>
+        <li>3 connected integrations</li>
+        <li>7-day history</li>
+        <li>Community support</li>
+      </ul>
+      <a href="#" class="plan-cta">Get started</a>
+    </div>
+
+    <div class="plan featured">
+      <div class="plan-badge">Most popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">$24<sub>/mo</sub></div>
+      <div class="plan-period">Billed annually · $29 month-to-month</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Unlimited AI tasks</li>
+        <li>All integrations</li>
+        <li>Unlimited history</li>
+        <li>Priority support</li>
+        <li>Custom workflows</li>
+      </ul>
+      <a href="#" class="plan-cta">Start Pro free</a>
+    </div>
+
+    <div class="plan">
+      <div class="plan-name">Team</div>
+      <div class="plan-price">$18<sub>/seat</sub></div>
+      <div class="plan-period">Min. 5 seats · billed annually</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Everything in Pro</li>
+        <li>Shared team memory</li>
+        <li>Admin controls</li>
+        <li>Audit logs</li>
+        <li>SSO / SAML</li>
+      </ul>
+      <a href="#" class="plan-cta">Talk to sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonial-section" id="testimonials">
+  <div class="testimonial">
+    <div class="testimonial-left">
+      <div class="testimonial-tag"><span>04</span> Stories</div>
+      <h2 class="testimonial-h2">What teams say about bigO.</h2>
+    </div>
+    <div class="quotes">
+      <div class="quote-block">
+        <p class="quote-text">"bigO took our weekly report — four hours of painful writing — and made it a ten-minute review."</p>
+        <div class="quote-author">
+          <div class="quote-avatar">SR</div>
+          <div>
+            <div class="quote-name">Sofia Reyes</div>
+            <div class="quote-role">Head of Ops, Loom</div>
+          </div>
+        </div>
+      </div>
+      <div class="quote-block">
+        <p class="quote-text">"The team memory feature alone is worth every penny. Onboarding new hires used to take weeks."</p>
+        <div class="quote-author">
+          <div class="quote-avatar">MK</div>
+          <div>
+            <div class="quote-name">Marcus Kim</div>
+            <div class="quote-role">Engineering Lead, Vercel</div>
+          </div>
+        </div>
+      </div>
+      <div class="quote-block">
+        <p class="quote-text">"I finally stopped context-switching between fifteen tabs. bigO just handles it."</p>
+        <div class="quote-author">
+          <div class="quote-avatar">AJ</div>
+          <div>
+            <div class="quote-name">Anika Joshi</div>
+            <div class="quote-role">Product Designer, Linear</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <div class="cta-left">
+      <div class="cta-label">Get started today</div>
+      <h2 class="cta-h2">Ready to work<br>at <em>O(1)?</em></h2>
+    </div>
+    <div class="cta-actions">
+<button class="btn-solid" onclick="window.location.href='final.html'">
+    Start free
+</button>      <button class="cta-btn-ghost">Talk to sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">bigO</div>
+  <ul class="footer-links">
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+    <li><a href="#">Security</a></li>
+    <li><a href="#">Status</a></li>
+    <li><a href="#">Blog</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 bigO Inc.</div>
+</footer>
+
+</body>
+</html>

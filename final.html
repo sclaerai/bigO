@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>bigO — AI Software Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#ffffff;--off:#f8f7f4;--ink:#111110;--ink2:#3a3a38;--ink3:#7a7a76;--ink4:#c0bfba;
+  --rule:#e8e6e1;--gold:#b8933a;--gold-lt:#f5edda;
+  --term:#0b0b0f;
+  --green:#1D9E75;--green-lt:#E1F5EE;--green-dk:#085041;
+  --amber:#BA7517;--amber-lt:#FAEEDA;--amber-dk:#633806;
+  --red:#A32D2D;--red-lt:#FCEBEB;
+  --blue:#185FA5;--blue-lt:#E6F1FB;--blue-dk:#0C447C;
+  --purple:#534AB7;--purple-lt:#EEEDFE;--purple-dk:#3C3489;
+  --r:6px;--r2:10px;
+  --fd:'DM Serif Display',Georgia,serif;
+  --fs:'DM Sans',sans-serif;
+  --fm:'DM Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;font-family:var(--fs);font-size:13px;background:var(--off);color:var(--ink);-webkit-font-smoothing:antialiased}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .35s ease,transform .35s ease}
+.page.hidden{opacity:0;pointer-events:none;transform:translateY(10px)}
+
+/* ══ ONBOARDING ══ */
+#pg-ob{background:var(--white);overflow-y:auto}
+.ob-nav{height:56px;border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 40px;gap:12px;flex-shrink:0}
+.logo{font-family:var(--fd);font-size:20px;letter-spacing:-.5px;display:flex;align-items:center;gap:5px;color:var(--ink)}
+.logo-o{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:11px}
+.ob-tag{font-size:10px;font-family:var(--fm);color:var(--ink4);letter-spacing:.08em;border:1px solid var(--rule);padding:2px 8px;border-radius:20px;margin-left:4px}
+.steps-row{margin-left:auto;display:flex;gap:6px;align-items:center}
+.step-num{width:24px;height:24px;border-radius:50%;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--fm);color:var(--ink4);transition:all .2s}
+.step-num.active{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.step-num.done{background:var(--green-lt);color:var(--green-dk);border-color:var(--green)}
+.step-line{width:20px;height:1px;background:var(--rule)}
+.ob-body{max-width:740px;margin:0 auto;padding:44px 40px 100px}
+.ob-step-body{display:none}
+.ob-step-body.active{display:block}
+.ob-eyebrow{font-family:var(--fm);font-size:10px;color:var(--ink4);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ob-eyebrow::before{content:'';display:block;width:18px;height:1px;background:var(--ink4)}
+.ob-h1{font-family:var(--fd);font-size:34px;letter-spacing:-.8px;line-height:1.1;margin-bottom:10px}
+.ob-h1 em{font-style:italic;color:var(--gold)}
+.ob-sub{font-size:14px;color:var(--ink3);font-weight:300;line-height:1.7;margin-bottom:32px;max-width:500px}
+.fs{margin-bottom:28px}
+.fl{font-size:11px;font-weight:500;color:var(--ink);letter-spacing:.03em;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.fl .req{color:var(--red);font-size:10px}
+.fhint{font-size:11px;color:var(--ink3);margin-bottom:9px;line-height:1.5}
+.fi{width:100%;border:1px solid var(--rule);border-radius:var(--r2);padding:10px 14px;font-size:13px;font-family:var(--fs);color:var(--ink);outline:none;transition:border-color .2s;background:var(--white)}
+.fi:focus{border-color:var(--ink3)}
+.fi::placeholder{color:var(--ink4)}
+.fta{width:100%;border:1px solid var(--rule);border-radius:var(--r2);padding:10px 14px;font-size:11.5px;font-family:var(--fm);color:var(--ink);outline:none;resize:vertical;line-height:1.75;min-height:100px;background:#fafaf8;transition:border-color .2s}
+.fta:focus{border-color:var(--ink3)}
+.domain-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dc{border:1px solid var(--rule);border-radius:var(--r);padding:10px 12px;cursor:pointer;text-align:center;user-select:none;transition:all .2s}
+.dc:hover{border-color:var(--ink4);background:var(--off)}
+.dc.sel{border-color:var(--ink);background:var(--ink);color:var(--white)}
+.dc.sel .dc-sub{color:rgba(255,255,255,.45)}
+.dc-icon{font-size:18px;margin-bottom:4px}
+.dc-name{font-size:11px;font-weight:500;margin-bottom:1px}
+.dc-sub{font-size:10px;color:var(--ink3);font-family:var(--fm)}
+.agent-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ac{border:1px solid var(--rule);border-radius:var(--r2);padding:13px;cursor:pointer;user-select:none;position:relative;transition:all .2s}
+.ac:hover{border-color:var(--ink4);background:var(--off)}
+.ac.sel{border-color:var(--purple);background:var(--purple-lt)}
+.ac.sel .ac-dot{background:var(--purple)}
+.ac-always{display:none;position:absolute;top:8px;right:8px;font-size:9px;font-family:var(--fm);color:var(--ink4);background:var(--off);padding:1px 5px;border-radius:3px}
+.ac.required .ac-always{display:block}
+.ac-dot{width:7px;height:7px;border-radius:50%;background:var(--ink4);margin-bottom:8px;transition:background .15s}
+.ac-name{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.ac-desc{font-size:10px;color:var(--ink3);line-height:1.5}
+.doc-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tc{border:1px solid var(--rule);border-radius:var(--r2);padding:12px 14px;cursor:pointer;user-select:none;display:flex;align-items:flex-start;gap:10px;transition:all .2s}
+.tc:hover{border-color:var(--ink4);background:var(--off)}
+.tc.sel{border-color:var(--ink)}
+.tc.sel .tck{background:var(--ink);border-color:var(--ink)}
+.tc.sel .tck::after{opacity:1}
+.tck{width:15px;height:15px;border-radius:3px;border:1px solid var(--rule);flex-shrink:0;margin-top:1px;position:relative;transition:all .15s}
+.tck::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--white);opacity:0;transition:opacity .15s}
+.tc-name{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:1px}
+.tc-desc{font-size:10px;color:var(--ink3)}
+.review-box{border:1px solid var(--rule);border-radius:var(--r2);overflow:hidden;margin-bottom:24px}
+.review-head{padding:12px 18px;background:var(--off);border-bottom:1px solid var(--rule);font-size:11px;font-family:var(--fm);color:var(--ink3)}
+.review-body{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.rv-item{}
+.rv-k{font-size:9px;color:var(--ink4);font-family:var(--fm);margin-bottom:3px;letter-spacing:.05em;text-transform:uppercase}
+.rv-v{font-size:13px;font-weight:500;color:var(--ink)}
+.demo-note{background:var(--gold-lt);border:1px solid #e8c97a;border-radius:var(--r2);padding:13px 16px;margin-bottom:24px;display:flex;gap:10px}
+.ob-bottom{position:sticky;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:1px solid var(--rule);padding:14px 40px;display:flex;align-items:center;justify-content:space-between}
+.ob-btm-info{font-size:12px;color:var(--ink3)}
+.launch-btn{display:flex;align-items:center;gap:9px;background:var(--ink);color:var(--white);border:none;border-radius:var(--r2);padding:11px 24px;font-size:13px;font-weight:500;font-family:var(--fs);cursor:pointer;transition:background .2s}
+.launch-btn:hover{background:var(--ink2)}
+.launch-btn .arr{transition:transform .2s;display:inline-block}
+.launch-btn:hover .arr{transform:translateX(3px)}
+.back-link{display:flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--rule);color:var(--ink);border-radius:var(--r2);padding:11px 20px;font-size:13px;font-family:var(--fs);cursor:pointer;transition:all .2s}
+.back-link:hover{border-color:var(--ink3);background:var(--off)}
+
+/* ══ DASHBOARD ══ */
+#pg-db{background:var(--off)}
+#topbar{height:50px;background:var(--white);border-bottom:1px solid var(--rule);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0}
+.db-tag{font-size:10px;font-family:var(--fm);color:var(--ink4);letter-spacing:.05em}
+.domain-pill{display:flex;align-items:center;gap:5px;border:1px solid;border-radius:20px;padding:3px 10px;font-size:10px;font-family:var(--fm)}
+.domain-pill.crit{background:var(--red-lt);border-color:#F09595;color:var(--red)}
+.domain-pill.high{background:var(--amber-lt);border-color:#FAC775;color:var(--amber-dk)}
+.domain-pill.norm{background:var(--green-lt);border-color:#9FE1CB;color:var(--green-dk)}
+.dp-dot{width:6px;height:6px;border-radius:50%}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.live-t{font-family:var(--fm);font-size:10px;color:var(--ink3)}
+.tbtn{font-size:11px;border:1px solid var(--rule);border-radius:var(--r);padding:4px 11px;background:var(--white);color:var(--ink);cursor:pointer;font-family:var(--fs);transition:all .15s}
+.tbtn:hover{border-color:var(--ink3);background:var(--off)}
+#layout{display:grid;grid-template-columns:182px 1fr 248px;flex:1;overflow:hidden;min-height:0}
+
+/* sidebar */
+#sb{background:var(--white);border-right:1px solid var(--rule);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.sb-s{padding:10px 8px 6px}
+.sb-lbl{font-size:9px;font-family:var(--fm);color:var(--ink4);letter-spacing:.12em;text-transform:uppercase;padding:0 5px;margin-bottom:5px}
+.sbi{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:var(--r);font-size:12px;color:var(--ink3);cursor:pointer;transition:all .15s;margin-bottom:1px;user-select:none}
+.sbi:hover{background:var(--off);color:var(--ink)}
+.sbi.active{background:var(--off);color:var(--ink);font-weight:500}
+.sbi-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sb-sep{height:1px;background:var(--rule);margin:5px 8px}
+.proj-i{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:var(--r);font-size:11px;color:var(--ink3);cursor:pointer;transition:all .15s}
+.proj-i:hover{background:var(--off)}
+.proj-i.active{background:var(--gold-lt);color:var(--gold)}
+.pt{font-size:9px;font-family:var(--fm);padding:1px 5px;border-radius:3px}
+.pt.e{background:var(--red-lt);color:var(--red)}
+.pt.o{background:var(--green-lt);color:var(--green-dk)}
+.back-sb{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);cursor:pointer;padding:7px 8px;border-radius:var(--r);transition:all .15s;margin:6px 8px 0}
+.back-sb:hover{background:var(--off);color:var(--ink)}
+
+/* main */
+#main{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.main-tabs{background:var(--white);border-bottom:1px solid var(--rule);display:flex;padding:0 12px;flex-shrink:0;overflow-x:auto}
+.tab{padding:13px 14px;font-size:12px;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.tbadge{margin-left:4px;font-size:9px;font-family:var(--fm);padding:1px 5px;border-radius:3px;vertical-align:middle}
+.tbadge.e{background:var(--red-lt);color:var(--red)}
+.tbadge.o{background:var(--green-lt);color:var(--green-dk)}
+.tbadge.w{background:var(--amber-lt);color:var(--amber-dk)}
+.tbadge.i{background:var(--blue-lt);color:var(--blue-dk)}
+.tp{display:none;flex:1;overflow:hidden;flex-direction:column;min-height:0}
+.tp.active{display:flex}
+
+/* voice bar */
+#vbar{background:var(--white);border-bottom:1px solid var(--rule);padding:9px 12px;flex-shrink:0}
+.vwrap{display:flex;align-items:center;gap:9px;border:1px solid var(--rule);border-radius:var(--r2);padding:6px 11px;transition:border-color .2s}
+.vwrap:focus-within{border-color:var(--ink3)}
+.mic{width:26px;height:26px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:background .2s}
+.mic:hover{background:var(--ink2)}
+.mic.rec{background:var(--red);animation:pulse .8s ease-in-out infinite}
+.mic-i{width:7px;height:9px;border-radius:4px 4px 0 0;border:2px solid var(--white)}
+#vi{border:none;outline:none;flex:1;font-size:11.5px;font-family:var(--fm);color:var(--ink);background:transparent}
+#vi::placeholder{color:var(--ink4)}
+.run-btn{background:var(--ink);color:var(--white);border:none;border-radius:var(--r);padding:6px 13px;font-size:11px;font-family:var(--fs);cursor:pointer;flex-shrink:0;font-weight:500;transition:background .2s}
+.run-btn:hover{background:var(--ink2)}
+.run-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* terminal pane */
+.term-head{background:var(--term);padding:7px 13px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid #1a1a20}
+.term-title{font-family:var(--fm);font-size:10px;color:#555}
+.tdots{display:flex;gap:5px}
+.tdot{width:9px;height:9px;border-radius:50%}
+#terminal{flex:1;background:var(--term);padding:11px 15px;overflow-y:auto;font-family:var(--fm);font-size:11px;line-height:1.9;min-height:0}
+.ll{display:flex;gap:9px;margin-bottom:1px;animation:lin .2s ease both}
+@keyframes lin{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.lts{color:#3a3a42;flex-shrink:0}
+.ltag{flex-shrink:0;font-weight:500;padding:0 4px;border-radius:2px;font-size:10px}
+.tag-info{color:#378ADD;background:#0a1a2e}.tag-diff{color:#7F77DD;background:#12103a}
+.tag-warn{color:#EF9F27;background:#1e1400}.tag-crit{color:#E24B4A;background:#1e0a0a}
+.tag-ok{color:#1D9E75;background:#001810}.tag-qa{color:#5DCAA5;background:#001410}
+.tag-sec{color:#85B7EB;background:#020e1e}.tag-heal{color:#b8933a;background:#1a1000}
+.tag-git{color:#AFA9EC;background:#100f2a}.tag-sys{color:#555;background:#111}
+.tag-code{color:#97C459;background:#0a1400}
+.lmsg{color:#a0a0a8;flex:1;word-break:break-all}
+.lmsg b{color:#e0e0e8;font-weight:500}
+
+/* diff pane */
+#diff-area{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden;min-height:0}
+.dpanel{display:flex;flex-direction:column;overflow:hidden}
+.dpanel:first-child{border-right:1px solid var(--rule)}
+.dp-hd{padding:8px 13px;border-bottom:1px solid var(--rule);background:var(--white);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.dp-t{font-family:var(--fm);font-size:11px;color:var(--ink3)}
+.dp-b{font-size:9px;font-family:var(--fm);padding:2px 7px;border-radius:3px}
+.dp-b.w{background:var(--amber-lt);color:var(--amber-dk)}
+.dp-b.e{background:var(--red-lt);color:var(--red)}
+.dp-b.ok{background:var(--green-lt);color:var(--green-dk)}
+.dp-bd{flex:1;padding:11px 13px;overflow-y:auto;background:#fafaf8;font-family:var(--fm);font-size:11px;line-height:1.9}
+.jk{color:var(--ink);font-weight:500}.jv{color:var(--ink3)}
+.jm{color:var(--red);text-decoration:line-through;background:#FCEBEB;padding:0 2px;border-radius:2px}
+.ja{color:var(--green);background:var(--green-lt);padding:0 2px;border-radius:2px}
+.jc{color:var(--amber);background:var(--amber-lt);padding:0 2px;border-radius:2px}
+.jt{font-size:9px;margin-left:5px;font-family:var(--fm)}
+.jt.m{color:var(--red)}.jt.a{color:var(--green)}.jt.c{color:var(--amber)}
+
+/* code pane */
+#code-out{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.code-tb{background:var(--white);border-bottom:1px solid var(--rule);padding:7px 12px;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.cftabs{display:flex;gap:0;overflow-x:auto;flex:1}
+.cft{padding:4px 12px;font-size:10.5px;font-family:var(--fm);color:var(--ink3);cursor:pointer;border:1px solid transparent;border-radius:var(--r);white-space:nowrap;transition:all .15s}
+.cft:hover{background:var(--off);color:var(--ink)}
+.cft.active{background:var(--ink);color:var(--white)}
+.ca-btn{font-size:11px;border:1px solid var(--rule);border-radius:var(--r);padding:4px 10px;background:var(--white);color:var(--ink3);cursor:pointer;font-family:var(--fs);transition:all .15s}
+.ca-btn:hover{border-color:var(--ink3);color:var(--ink)}
+.ca-btn.ok{background:var(--green-lt);border-color:var(--green);color:var(--green-dk)}
+.code-bd{flex:1;overflow-y:auto;background:#0e0e12;padding:14px 18px;font-family:var(--fm);font-size:11.5px;line-height:1.85}
+.code-bd pre{color:#c0c0c8;white-space:pre-wrap;word-break:break-all}
+.code-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fafaf8}
+.ce-icon{width:44px;height:44px;border:1px solid var(--rule);border-radius:var(--r2);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ink4)}
+.ce-txt{font-size:13px;color:var(--ink3)}
+.ce-sub{font-size:11px;color:var(--ink4);font-family:var(--fm)}
+.rp-il{background:var(--ink);color:var(--white);border:none;border-radius:var(--r);padding:8px 16px;font-size:11px;font-family:var(--fs);cursor:pointer;margin-top:2px;transition:background .2s}
+.rp-il:hover{background:var(--ink2)}
+.ck{color:#AFA9EC}.cv{color:#97C459}.cs{color:#F0997B}.cc{color:#555;font-style:italic}
+.cf{color:#5DCAA5;font-weight:500}.cp{color:#378ADD}.cm{color:#EF9F27}
+
+/* docs pane */
+#docs-out{flex:1;overflow-y:auto;padding:16px;background:var(--white)}
+.doc-f{border:1px solid var(--rule);border-radius:var(--r2);margin-bottom:12px;overflow:hidden}
+.doc-fh{padding:9px 14px;background:var(--off);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between}
+.doc-fn{font-family:var(--fm);font-size:11px;color:var(--ink);font-weight:500}
+.doc-fb-badge{font-size:9px;font-family:var(--fm);padding:2px 6px;border-radius:3px;background:var(--blue-lt);color:var(--blue-dk)}
+.doc-fb{padding:12px 14px;font-size:11.5px;color:var(--ink2);line-height:1.75;font-family:var(--fm)}
+.doc-c{color:var(--ink3)}.doc-p{color:var(--blue)}.doc-r{color:var(--green)}
+.d-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--ink3)}
+
+/* security pane */
+#sec-out{flex:1;overflow-y:auto;padding:14px;background:var(--off)}
+.sec-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sec-c{background:var(--white);border:1px solid var(--rule);border-radius:var(--r2);padding:12px;text-align:center}
+.sec-n{font-family:var(--fm);font-size:20px;font-weight:500;line-height:1}
+.sec-l{font-size:10px;color:var(--ink3);margin-top:3px}
+.sec-item{background:var(--white);border:1px solid var(--rule);border-radius:var(--r);padding:11px 13px;margin-bottom:7px;display:flex;align-items:flex-start;gap:10px}
+.sev{font-size:9px;font-family:var(--fm);padding:2px 7px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.sev.c{background:var(--red-lt);color:var(--red)}
+.sev.h{background:var(--amber-lt);color:var(--amber-dk)}
+.sev.m{background:var(--blue-lt);color:var(--blue-dk)}
+.sev.l{background:var(--green-lt);color:var(--green-dk)}
+.sec-it{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:3px}
+.sec-id{font-size:11px;color:var(--ink3);line-height:1.5}
+.s-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--ink3)}
+
+/* right panel */
+#rp{background:var(--white);border-left:1px solid var(--rule);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.rps{border-bottom:1px solid var(--rule);padding:11px 11px 9px}
+.rpl{font-size:9px;font-family:var(--fm);color:var(--ink4);letter-spacing:.12em;text-transform:uppercase;margin-bottom:9px}
+.ag{border:1px solid var(--rule);border-radius:var(--r);padding:7px 9px;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .15s}
+.ag:hover{border-color:var(--ink4);background:var(--off)}
+.ag.running{border-color:var(--green);background:var(--green-lt)}
+.ag.done{border-color:#97C459;background:#EAF3DE}
+.ag.warn{border-color:var(--amber);background:var(--amber-lt)}
+.ag.error{border-color:var(--red);background:var(--red-lt)}
+.ag-name{font-size:11.5px;font-weight:500;color:var(--ink)}
+.ag-sub{font-size:9.5px;color:var(--ink3);margin-top:1px;font-family:var(--fm)}
+.ast{font-size:9px;font-family:var(--fm);padding:2px 6px;border-radius:3px}
+.si{background:var(--off);color:var(--ink4)}
+.sr{background:var(--green-lt);color:var(--green-dk);animation:fp 1.2s ease-in-out infinite}
+@keyframes fp{0%,100%{opacity:1}50%{opacity:.55}}
+.sd{background:#EAF3DE;color:#27500A}
+.sw{background:var(--amber-lt);color:var(--amber-dk)}
+.sb2{background:var(--off);color:var(--ink4)}
+.mb{background:var(--off);border-radius:var(--r);padding:8px 9px;margin-bottom:5px}
+.mk{font-size:9px;font-family:var(--fm);color:var(--ink4);margin-bottom:2px}
+.mv{font-size:10.5px;font-family:var(--fm);color:var(--ink);font-weight:500}
+.mv.ok{color:var(--green)}.mv.w{color:var(--amber)}.mv.e{color:var(--red)}
+.prog-w{padding:10px 11px 6px}
+.prog-h{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);font-family:var(--fm);margin-bottom:5px}
+.prog-bg{height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .5s ease;width:0%}
+.pipe-btn{margin:9px 11px 11px;border:1px solid var(--ink);border-radius:var(--r2);padding:9px;text-align:center;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer;background:var(--white);transition:all .2s}
+.pipe-btn:hover{background:var(--ink);color:var(--white)}
+.pipe-btn.running{background:var(--ink);color:var(--white);pointer-events:none}
+.pipe-btn.done{background:var(--green-lt);border-color:var(--green);color:var(--green-dk);pointer-events:none}
+.pipe-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ══ MEMORY PANE — new styles only ══ */
+#mem-out{flex:1;overflow-y:auto;background:var(--off);min-height:0}
+.mem-section-head{padding:10px 14px 6px;display:flex;align-items:center;justify-content:space-between;background:var(--white);border-bottom:1px solid var(--rule);flex-shrink:0;position:sticky;top:0;z-index:2}
+.mem-section-title{font-size:10px;font-family:var(--fm);font-weight:500;color:var(--ink);letter-spacing:.04em;display:flex;align-items:center;gap:7px}
+.mem-title-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.mem-section-badge{font-size:9px;font-family:var(--fm);padding:2px 7px;border-radius:3px}
+.mem-segment{background:var(--white);margin-bottom:1px}
+.mem-row{display:flex;align-items:flex-start;gap:0;border-bottom:1px solid var(--rule);transition:background .15s;cursor:default}
+.mem-row:last-child{border-bottom:none}
+.mem-row:hover{background:#fafaf8}
+.mem-row-key{font-size:10px;font-family:var(--fm);color:var(--ink3);padding:9px 10px 9px 14px;min-width:120px;flex-shrink:0;font-weight:500;letter-spacing:.02em}
+.mem-row-val{font-size:11px;font-family:var(--fm);color:var(--ink);padding:9px 14px 9px 0;flex:1;line-height:1.5;word-break:break-all}
+.mem-row-val.ok{color:var(--green)}
+.mem-row-val.w{color:var(--amber)}
+.mem-row-val.e{color:var(--red)}
+.mem-row-val.dim{color:var(--ink3)}
+.mem-divider{height:8px;background:var(--off)}
+.proj-mem-tabs{display:flex;gap:0;padding:0 14px;background:var(--white);border-bottom:1px solid var(--rule);overflow-x:auto;flex-shrink:0}
+.pmt{padding:9px 12px;font-size:11px;font-family:var(--fm);color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.pmt:hover{color:var(--ink)}
+.pmt.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.proj-mem-pane{display:none;flex-direction:column;flex:1}
+.proj-mem-pane.active{display:flex}
+.mem-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:8px}
+.mem-empty-txt{font-size:12px;color:var(--ink3)}
+.mem-empty-sub{font-size:10px;font-family:var(--fm);color:var(--ink4)}
+.mem-ts{font-size:9px;font-family:var(--fm);color:var(--ink4);padding:5px 14px 8px;background:var(--white);border-bottom:1px solid var(--rule)}
+.mem-live-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-family:var(--fm);padding:2px 7px;border-radius:3px;background:var(--green-lt);color:var(--green-dk)}
+.mem-live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse .9s ease-in-out infinite}
+
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--rule);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     PAGE 1 — ONBOARDING
+══════════════════════════════ -->
+<div class="page" id="pg-ob">
+  <div class="ob-nav">
+    <div class="logo">big<div class="logo-o">O</div></div>
+    <div class="ob-tag">AI Software Factory</div>
+    <div class="steps-row">
+      <div class="step-num active" id="sn1">1</div>
+      <div class="step-line"></div>
+      <div class="step-num" id="sn2">2</div>
+      <div class="step-line"></div>
+      <div class="step-num" id="sn3">3</div>
+    </div>
+  </div>
+
+  <div class="ob-body">
+
+    <!-- STEP 1 -->
+    <div class="ob-step-body active" id="obs1">
+      <div class="ob-eyebrow">Step 1 of 3 — Project</div>
+      <h1 class="ob-h1">Tell bigO what to <em>build.</em></h1>
+      <p class="ob-sub">Name your project, describe the task, and choose the domain mode before launching the factory.</p>
+      <div class="fs">
+        <div class="fl">Project name <span class="req">*</span></div>
+        <input class="fi" id="pname" type="text" placeholder="e.g. rocket-sim, payment-api, med-firmware"/>
+      </div>
+      <div class="fs">
+        <div class="fl">What needs to be done? <span class="req">*</span></div>
+        <div class="fhint">Describe the problem — paste spaghetti code, JSON state, or a regression description.</div>
+        <textarea class="fta" id="pdesc" placeholder="e.g. abort_link and telemetry handlers went missing after the last deploy. The checksum also changed. Fix the regression, refactor the thrust_calc function (312 lines), and push to GitHub after security passes."></textarea>
+      </div>
+      <div class="fs">
+        <div class="fl">Domain mode</div>
+        <div class="fhint">Sets criticality level — affects security thresholds and agent confidence requirements.</div>
+        <div class="domain-g">
+          <div class="dc sel" data-d="defense" onclick="selDomain(this)"><div class="dc-icon">🛡</div><div class="dc-name">Defense</div><div class="dc-sub">critical</div></div>
+          <div class="dc" data-d="medical" onclick="selDomain(this)"><div class="dc-icon">⚕</div><div class="dc-name">Medical</div><div class="dc-sub">critical</div></div>
+          <div class="dc" data-d="aerospace" onclick="selDomain(this)"><div class="dc-icon">🚀</div><div class="dc-name">Aerospace</div><div class="dc-sub">high</div></div>
+          <div class="dc" data-d="standard" onclick="selDomain(this)"><div class="dc-icon">◎</div><div class="dc-name">Standard</div><div class="dc-sub">normal</div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="launch-btn" style="font-size:13px;padding:10px 20px" onclick="goStep(2)">Next: agents <span class="arr">→</span></button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="ob-step-body" id="obs2">
+      <div class="ob-eyebrow">Step 2 of 3 — Agents</div>
+      <h1 class="ob-h1">Orchestrate your <em>agents.</em></h1>
+      <p class="ob-sub">Select which agents to activate. Self-Healing is always on.</p>
+      <div class="fs">
+        <div class="fl">Active agents</div>
+        <div class="agent-g">
+          <div class="ac required sel" data-ag="heal"><div class="ac-always">always on</div><div class="ac-dot" style="background:var(--purple)"></div><div class="ac-name">Self-Healing</div><div class="ac-desc">Detects missing links via JSON diff and auto-patches state</div></div>
+          <div class="ac sel" data-ag="refactor" onclick="togAgent(this)"><div class="ac-dot"></div><div class="ac-name">Refactor</div><div class="ac-desc">Rewrites spaghetti into clean typed modular code</div></div>
+          <div class="ac sel" data-ag="qa" onclick="togAgent(this)"><div class="ac-dot"></div><div class="ac-name">QA + Docs</div><div class="ac-desc">Self-tests output and blocks pipeline if tests fail</div></div>
+          <div class="ac sel" data-ag="sec" onclick="togAgent(this)"><div class="ac-dot"></div><div class="ac-name">Security</div><div class="ac-desc">Scans CVEs, credentials, injection before deploy</div></div>
+          <div class="ac" data-ag="git" onclick="togAgent(this)"><div class="ac-dot"></div><div class="ac-name">Deploy</div><div class="ac-desc">Auto-pushes to GitHub with PR after all gates pass</div></div>
+          <div class="ac" data-ag="docs" onclick="togAgent(this)"><div class="ac-dot"></div><div class="ac-name">Docs</div><div class="ac-desc">JSDoc, module README, API reference in parallel</div></div>
+        </div>
+      </div>
+      <div class="fs">
+        <div class="fl">Documentation output</div>
+        <div class="doc-g">
+          <div class="tc sel" onclick="this.classList.toggle('sel')"><div class="tck"></div><div><div class="tc-name">Inline JSDoc</div><div class="tc-desc">Function-level comments</div></div></div>
+          <div class="tc sel" onclick="this.classList.toggle('sel')"><div class="tck"></div><div><div class="tc-name">Module README</div><div class="tc-desc">Markdown per module</div></div></div>
+          <div class="tc" onclick="this.classList.toggle('sel')"><div class="tck"></div><div><div class="tc-name">API Reference</div><div class="tc-desc">Full function reference</div></div></div>
+          <div class="tc" onclick="this.classList.toggle('sel')"><div class="tck"></div><div><div class="tc-name">Changelog</div><div class="tc-desc">Auto-generated entry</div></div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <button class="back-link" onclick="goStep(1)">← Back</button>
+        <button class="launch-btn" style="font-size:13px;padding:10px 20px" onclick="goStep(3)">Review & launch <span class="arr">→</span></button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="ob-step-body" id="obs3">
+      <div class="ob-eyebrow">Step 3 of 3 — Launch</div>
+      <h1 class="ob-h1">Ready to <em>launch.</em></h1>
+      <p class="ob-sub">Review your configuration, then open the factory dashboard.</p>
+      <div class="review-box">
+        <div class="review-head">Configuration summary</div>
+        <div class="review-body">
+          <div><div class="rv-k">Project</div><div class="rv-v" id="rv-proj">—</div></div>
+          <div><div class="rv-k">Domain</div><div class="rv-v" id="rv-dom">—</div></div>
+          <div style="grid-column:1/-1"><div class="rv-k">Task</div><div style="font-size:12px;color:var(--ink2);line-height:1.6" id="rv-desc">—</div></div>
+          <div style="grid-column:1/-1"><div class="rv-k">Agents</div><div id="rv-agents" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div></div>
+        </div>
+      </div>
+      <div class="demo-note">
+        <div style="font-size:15px;flex-shrink:0">✦</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--gold);margin-bottom:3px">MVP demo mode</div>
+          <div style="font-size:11px;color:var(--amber-dk);line-height:1.5">All agents are simulated. Terminal logs, code output, docs, security reports and GitHub PR are realistic hardcoded simulations — no backend required.</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <button class="back-link" onclick="goStep(2)">← Back</button>
+        <button class="launch-btn" onclick="launch()">Launch bigO factory <span class="arr">→</span></button>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /pg-ob -->
+
+
+<!-- ══════════════════════════════
+     PAGE 2 — DASHBOARD
+══════════════════════════════ -->
+<div class="page hidden" id="pg-db">
+
+  <div id="topbar">
+    <div class="logo">big<div class="logo-o">O</div></div>
+    <div class="db-tag" id="db-pname">rocket-sim</div>
+    <div class="domain-pill crit" id="db-dpill"><div class="dp-dot" style="background:var(--red)"></div><span id="db-dtxt">Defense · Critical</span></div>
+    <div class="top-r">
+      <div class="live-dot"></div><span class="live-t">engine live</span>
+      <button class="tbtn" onclick="resetAll()">Reset</button>
+      <button class="tbtn" onclick="goBack()">← Reconfigure</button>
+    </div>
+  </div>
+
+  <div id="layout">
+
+    <!-- SIDEBAR -->
+    <div id="sb">
+      <div class="back-sb" onclick="goBack()">← back to config</div>
+      <div class="sb-sep"></div>
+      <div class="sb-s">
+        <div class="sb-lbl">Views</div>
+        <div class="sbi active" onclick="swTab('terminal',this)"><div class="sbi-dot" style="background:#534AB7"></div>Terminal</div>
+        <div class="sbi" onclick="swTab('diff',this)"><div class="sbi-dot" style="background:#1D9E75"></div>JSON Diff</div>
+        <div class="sbi" onclick="swTab('code',this)"><div class="sbi-dot" style="background:#378ADD"></div>Code Output</div>
+        <div class="sbi" onclick="swTab('docs',this)"><div class="sbi-dot" style="background:#BA7517"></div>Documentation</div>
+        <div class="sbi" onclick="swTab('security',this)"><div class="sbi-dot" style="background:#E24B4A"></div>Security</div>
+        <div class="sbi" onclick="swTab('memory',this)"><div class="sbi-dot" style="background:#b8933a"></div>Memory</div>
+      </div>
+      <div class="sb-sep"></div>
+      <div class="sb-s">
+        <div class="sb-lbl">Quick run</div>
+        <div class="sbi" onclick="injectCmd('run regression check')"><div class="sbi-dot" style="background:#E24B4A"></div>Regression</div>
+        <div class="sbi" onclick="injectCmd('refactor spaghetti code')"><div class="sbi-dot" style="background:#378ADD"></div>Refactor</div>
+        <div class="sbi" onclick="injectCmd('run security scan')"><div class="sbi-dot" style="background:#85B7EB"></div>Security scan</div>
+        <div class="sbi" onclick="injectCmd('deploy to github')"><div class="sbi-dot" style="background:#1D9E75"></div>Deploy</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div id="main">
+      <div class="main-tabs">
+        <div class="tab active" id="tab-terminal" onclick="swTab('terminal',this)">Terminal</div>
+        <div class="tab" id="tab-diff" onclick="swTab('diff',this)">JSON Diff</div>
+        <div class="tab" id="tab-code" onclick="swTab('code',this)">Code Output<span class="tbadge i" id="cb" style="display:none">0</span></div>
+        <div class="tab" id="tab-docs" onclick="swTab('docs',this)">Docs<span class="tbadge w" id="db2" style="display:none">—</span></div>
+        <div class="tab" id="tab-security" onclick="swTab('security',this)">Security<span class="tbadge e" id="sb3" style="display:none">—</span></div>
+        <div class="tab" id="tab-memory" onclick="swTab('memory',this)">Memory<span class="tbadge i" id="mb4" style="display:none">live</span></div>
+      </div>
+
+      <div id="vbar">
+        <div class="vwrap">
+          <div class="mic" id="mic" onclick="togMic()"><div class="mic-i"></div></div>
+          <input id="vi" type="text" placeholder="_ describe what to fix, refactor or deploy..." autocomplete="off" onkeydown="if(event.key==='Enter'&&this.value.trim()){injectCmd(this.value);this.value=''}"/>
+          <span style="font-size:9px;font-family:var(--fm);color:var(--ink4);flex-shrink:0">↵ run</span>
+          <button class="run-btn" id="rbtn" onclick="runFull()">↗ Run pipeline</button>
+        </div>
+      </div>
+
+      <!-- terminal pane -->
+      <div class="tp active" id="tp-terminal" style="flex-direction:column">
+        <div class="term-head">
+          <div class="tdots"><div class="tdot" style="background:#ff5f57"></div><div class="tdot" style="background:#febc2e"></div><div class="tdot" style="background:#28c840"></div></div>
+          <span class="term-title">bigO terminal · <span id="term-pname">—</span></span>
+          <span class="term-title" id="term-st">idle</span>
+        </div>
+        <div id="terminal"></div>
+      </div>
+
+      <!-- diff pane -->
+      <div class="tp" id="tp-diff">
+        <div id="diff-area">
+          <div class="dpanel">
+            <div class="dp-hd"><span class="dp-t">before.json — source of truth</span><span class="dp-b ok">6 links intact</span></div>
+            <div class="dp-bd">
+              <div><span class="jk">"project"</span>: <span class="jv">"rocket-sim",</span></div>
+              <div><span class="jk">"domain"</span>: <span class="jv">"defense-critical",</span></div>
+              <div><span class="jk">"ignition"</span>: <span class="jv">true,</span></div>
+              <div><span class="jk">"thrust_calc"</span>: <span class="jv">"fn_thrust_v2",</span></div>
+              <div><span class="jk">"abort_link"</span>: <span class="jv">"fn_abort_handler",</span></div>
+              <div><span class="jk">"telemetry"</span>: <span class="jv">"fn_telemetry_stream",</span></div>
+              <div><span class="jk">"fuel_monitor"</span>: <span class="jv">"fn_fuel_watchdog",</span></div>
+              <div><span class="jk">"checksum"</span>: <span class="jv">"a8f3c2d9e1..."</span></div>
+            </div>
+          </div>
+          <div class="dpanel">
+            <div class="dp-hd"><span class="dp-t">after.json — deployed state</span><span class="dp-b e" id="after-badge">2 links missing</span></div>
+            <div class="dp-bd" id="after-panel">
+              <div><span class="jk">"project"</span>: <span class="jv">"rocket-sim",</span></div>
+              <div><span class="jk">"domain"</span>: <span class="jv">"defense-critical",</span></div>
+              <div><span class="jk">"ignition"</span>: <span class="jv">true,</span></div>
+              <div><span class="jk">"thrust_calc"</span>: <span class="jv">"fn_thrust_v2",</span></div>
+              <div><span class="jk">"abort_link"</span>: <span class="jm">"fn_abort_handler"</span><span class="jt m"> ← MISSING</span></div>
+              <div><span class="jk">"telemetry"</span>: <span class="jm">"fn_telemetry_stream"</span><span class="jt m"> ← MISSING</span></div>
+              <div><span class="jk">"fuel_monitor"</span>: <span class="jv">"fn_fuel_watchdog",</span></div>
+              <div><span class="jk">"checksum"</span>: <span class="jc">"b2d9e4f7a3..."</span><span class="jt c"> ← changed</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- code pane -->
+      <div class="tp" id="tp-code">
+        <div id="code-out">
+          <div class="code-empty" id="cempty">
+            <div class="ce-icon">{ }</div>
+            <div class="ce-txt">No output yet</div>
+            <div class="ce-sub">Run the pipeline to generate refactored code</div>
+            <button class="rp-il" onclick="runFull()">↗ Run pipeline</button>
+          </div>
+          <div id="cfiles" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+            <div class="code-tb">
+              <div class="cftabs" id="cftabs"></div>
+              <div style="display:flex;gap:6px;flex-shrink:0">
+                <button class="ca-btn" onclick="copyCode()">Copy</button>
+                <button class="ca-btn ok" id="pr-btn" style="display:none">↗ View PR #847</button>
+              </div>
+            </div>
+            <div class="code-bd"><pre id="cpre"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- docs pane -->
+      <div class="tp" id="tp-docs">
+        <div id="docs-out">
+          <div class="d-empty" id="dempty"><div style="font-size:13px;color:var(--ink3)">Documentation not yet generated</div><div style="font-size:11px;color:var(--ink4);font-family:var(--fm)">Run the pipeline with Docs agent enabled</div></div>
+          <div id="dcontent" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- security pane -->
+      <div class="tp" id="tp-security">
+        <div id="sec-out">
+          <div class="s-empty" id="sempty"><div style="font-size:13px;color:var(--ink3)">No security scan yet</div><div style="font-size:11px;color:var(--ink4);font-family:var(--fm)">Run the Security agent to see results</div></div>
+          <div id="scontent" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- ══ MEMORY PANE — new ══ -->
+      <div class="tp" id="tp-memory" style="flex-direction:column">
+        <div id="mem-out">
+
+          <!-- GLOBAL MEMORY -->
+          <div class="mem-section-head">
+            <div class="mem-section-title">
+              <div class="mem-title-dot" style="background:var(--purple)"></div>
+              Global memory
+            </div>
+            <div class="mem-live-badge"><div class="mem-live-dot"></div>live</div>
+          </div>
+          <div class="mem-ts" id="mem-global-ts">Last updated: —</div>
+          <div class="mem-segment" id="mem-global-rows">
+            <div class="mem-row"><div class="mem-row-key">engine</div><div class="mem-row-val">bigO v2.4.1</div></div>
+            <div class="mem-row"><div class="mem-row-key">session</div><div class="mem-row-val dim" id="gmem-session">—</div></div>
+            <div class="mem-row"><div class="mem-row-key">active project</div><div class="mem-row-val" id="gmem-project">—</div></div>
+            <div class="mem-row"><div class="mem-row-key">domain mode</div><div class="mem-row-val e" id="gmem-domain">—</div></div>
+            <div class="mem-row"><div class="mem-row-key">agents loaded</div><div class="mem-row-val" id="gmem-agents">—</div></div>
+            <div class="mem-row"><div class="mem-row-key">pipeline runs</div><div class="mem-row-val" id="gmem-runs">0</div></div>
+            <div class="mem-row"><div class="mem-row-key">total heals</div><div class="mem-row-val ok" id="gmem-heals">0</div></div>
+            <div class="mem-row"><div class="mem-row-key">total refactors</div><div class="mem-row-val" id="gmem-refactors">0</div></div>
+            <div class="mem-row"><div class="mem-row-key">security gate</div><div class="mem-row-val dim" id="gmem-secgate">not run</div></div>
+            <div class="mem-row"><div class="mem-row-key">github prs</div><div class="mem-row-val" id="gmem-prs">0 opened</div></div>
+            <div class="mem-row"><div class="mem-row-key">last command</div><div class="mem-row-val dim" id="gmem-cmd">—</div></div>
+          </div>
+
+          <div class="mem-divider"></div>
+
+          <!-- PROJECT-SPECIFIC MEMORY -->
+          <div class="mem-section-head">
+            <div class="mem-section-title">
+              <div class="mem-title-dot" style="background:var(--amber)"></div>
+              Project memory
+            </div>
+            <span class="mem-section-badge" style="background:var(--amber-lt);color:var(--amber-dk);font-size:9px;font-family:var(--fm);padding:2px 7px;border-radius:3px" id="proj-mem-count">4 projects</span>
+          </div>
+
+          <div class="proj-mem-tabs" id="proj-mem-tabs">
+            <div class="pmt active" data-proj="rocket-sim" onclick="swProjMem(this)">rocket-sim</div>
+            <div class="pmt" data-proj="payment-api" onclick="swProjMem(this)">payment-api</div>
+            <div class="pmt" data-proj="auth-service" onclick="swProjMem(this)">auth-service</div>
+            <div class="pmt" data-proj="med-firmware" onclick="swProjMem(this)">med-firmware</div>
+          </div>
+
+          <!-- rocket-sim memory -->
+          <div class="proj-mem-pane active" id="pmp-rocket-sim">
+            <div class="mem-segment">
+              <div class="mem-row"><div class="mem-row-key">project</div><div class="mem-row-val">rocket-sim</div></div>
+              <div class="mem-row"><div class="mem-row-key">domain</div><div class="mem-row-val e">defense · critical</div></div>
+              <div class="mem-row"><div class="mem-row-key">regression</div><div class="mem-row-val w" id="pmem-rs-reg">2 links missing</div></div>
+              <div class="mem-row"><div class="mem-row-key">missing links</div><div class="mem-row-val e" id="pmem-rs-links">abort_link, telemetry</div></div>
+              <div class="mem-row"><div class="mem-row-key">checksum before</div><div class="mem-row-val dim">a8f3c2d9e1...</div></div>
+              <div class="mem-row"><div class="mem-row-key">checksum after</div><div class="mem-row-val w" id="pmem-rs-cs">b2d9e4f7a3... (tampered)</div></div>
+              <div class="mem-row"><div class="mem-row-key">last heal</div><div class="mem-row-val dim" id="pmem-rs-heal">never</div></div>
+              <div class="mem-row"><div class="mem-row-key">complexity before</div><div class="mem-row-val e">47 (critical)</div></div>
+              <div class="mem-row"><div class="mem-row-key">complexity after</div><div class="mem-row-val ok" id="pmem-rs-cx">not refactored</div></div>
+              <div class="mem-row"><div class="mem-row-key">security gate</div><div class="mem-row-val dim" id="pmem-rs-sec">not run</div></div>
+              <div class="mem-row"><div class="mem-row-key">github pr</div><div class="mem-row-val dim" id="pmem-rs-pr">none</div></div>
+              <div class="mem-row"><div class="mem-row-key">output files</div><div class="mem-row-val dim" id="pmem-rs-files">none yet</div></div>
+              <div class="mem-row"><div class="mem-row-key">last pipeline</div><div class="mem-row-val dim" id="pmem-rs-pipe">never run</div></div>
+            </div>
+          </div>
+
+          <!-- payment-api memory -->
+          <div class="proj-mem-pane" id="pmp-payment-api">
+            <div class="mem-segment">
+              <div class="mem-row"><div class="mem-row-key">project</div><div class="mem-row-val">payment-api</div></div>
+              <div class="mem-row"><div class="mem-row-key">domain</div><div class="mem-row-val dim">standard · normal</div></div>
+              <div class="mem-row"><div class="mem-row-key">regression</div><div class="mem-row-val ok">clean — no issues</div></div>
+              <div class="mem-row"><div class="mem-row-key">last heal</div><div class="mem-row-val dim">2025-03-14 · 1 link restored</div></div>
+              <div class="mem-row"><div class="mem-row-key">complexity</div><div class="mem-row-val ok">12 → 4 (refactored)</div></div>
+              <div class="mem-row"><div class="mem-row-key">security gate</div><div class="mem-row-val ok">PASS · last run 2025-03-14</div></div>
+              <div class="mem-row"><div class="mem-row-key">github pr</div><div class="mem-row-val ok">PR #831 merged ✓</div></div>
+              <div class="mem-row"><div class="mem-row-key">output files</div><div class="mem-row-val">4 files · last gen 2025-03-14</div></div>
+              <div class="mem-row"><div class="mem-row-key">last pipeline</div><div class="mem-row-val dim">2025-03-14 · complete ✓</div></div>
+            </div>
+          </div>
+
+          <!-- auth-service memory -->
+          <div class="proj-mem-pane" id="pmp-auth-service">
+            <div class="mem-segment">
+              <div class="mem-row"><div class="mem-row-key">project</div><div class="mem-row-val">auth-service</div></div>
+              <div class="mem-row"><div class="mem-row-key">domain</div><div class="mem-row-val dim">standard · normal</div></div>
+              <div class="mem-row"><div class="mem-row-key">regression</div><div class="mem-row-val w">2 issues open</div></div>
+              <div class="mem-row"><div class="mem-row-key">missing links</div><div class="mem-row-val e">session_validator, token_refresh</div></div>
+              <div class="mem-row"><div class="mem-row-key">last heal</div><div class="mem-row-val dim">never</div></div>
+              <div class="mem-row"><div class="mem-row-key">complexity</div><div class="mem-row-val w">31 (needs refactor)</div></div>
+              <div class="mem-row"><div class="mem-row-key">security gate</div><div class="mem-row-val w">WARN · 1 HIGH open</div></div>
+              <div class="mem-row"><div class="mem-row-key">github pr</div><div class="mem-row-val dim">none — blocked by security</div></div>
+              <div class="mem-row"><div class="mem-row-key">last pipeline</div><div class="mem-row-val dim">never run</div></div>
+            </div>
+          </div>
+
+          <!-- med-firmware memory -->
+          <div class="proj-mem-pane" id="pmp-med-firmware">
+            <div class="mem-segment">
+              <div class="mem-row"><div class="mem-row-key">project</div><div class="mem-row-val">med-firmware</div></div>
+              <div class="mem-row"><div class="mem-row-key">domain</div><div class="mem-row-val e">medical · critical</div></div>
+              <div class="mem-row"><div class="mem-row-key">regression</div><div class="mem-row-val e">4 issues open</div></div>
+              <div class="mem-row"><div class="mem-row-key">missing links</div><div class="mem-row-val e">dose_calc, alarm_handler, watchdog, comms_link</div></div>
+              <div class="mem-row"><div class="mem-row-key">last heal</div><div class="mem-row-val dim">never</div></div>
+              <div class="mem-row"><div class="mem-row-key">complexity</div><div class="mem-row-val e">62 (critical — refactor urgently)</div></div>
+              <div class="mem-row"><div class="mem-row-key">security gate</div><div class="mem-row-val e">FAIL · 2 CRITICAL open</div></div>
+              <div class="mem-row"><div class="mem-row-key">github pr</div><div class="mem-row-val dim">none — blocked</div></div>
+              <div class="mem-row"><div class="mem-row-key">last pipeline</div><div class="mem-row-val dim">never run</div></div>
+            </div>
+          </div>
+
+        </div><!-- /mem-out -->
+      </div><!-- /tp-memory -->
+
+    </div><!-- /main -->
+
+    <!-- RIGHT PANEL -->
+    <div id="rp">
+      <div class="rps">
+        <div class="rpl">Agents</div>
+        <div class="ag" id="ag-heal"><div><div class="ag-name">Self-Healing</div><div class="ag-sub">regression · diff</div></div><span class="ast si" id="st-heal">idle</span></div>
+        <div class="ag" id="ag-refactor"><div><div class="ag-name">Refactor</div><div class="ag-sub">code rewriter</div></div><span class="ast si" id="st-refactor">idle</span></div>
+        <div class="ag" id="ag-qa"><div><div class="ag-name">QA + Docs</div><div class="ag-sub">parallel gen</div></div><span class="ast si" id="st-qa">idle</span></div>
+        <div class="ag" id="ag-sec"><div><div class="ag-name">Security</div><div class="ag-sub">vuln scan</div></div><span class="ast si" id="st-sec">idle</span></div>
+        <div class="ag" id="ag-git"><div><div class="ag-name">Deploy</div><div class="ag-sub">github push</div></div><span class="ast sb2" id="st-git">blocked</span></div>
+      </div>
+
+      <div class="rps">
+        <div class="rpl">Pipeline progress</div>
+        <div class="prog-w">
+          <div class="prog-h"><span id="plbl">Ready</span><span id="ppct">0%</span></div>
+          <div class="prog-bg"><div class="prog-fill" id="pfill"></div></div>
+        </div>
+      </div>
+
+      <div class="rps">
+        <div class="rpl">Dual memory</div>
+        <div class="mb"><div class="mk">project</div><div class="mv" id="mm-proj">—</div></div>
+        <div class="mb"><div class="mk">domain</div><div class="mv e" id="mm-dom">—</div></div>
+        <div class="mb"><div class="mk">regression</div><div class="mv w" id="mm-reg">2 links missing</div></div>
+        <div class="mb"><div class="mk">last action</div><div class="mv" id="mm-act" style="font-size:10px;color:var(--ink3)">awaiting command</div></div>
+        <div class="mb"><div class="mk">output files</div><div class="mv" id="mm-files" style="font-size:10px;color:var(--ink3)">none yet</div></div>
+      </div>
+
+      <button class="pipe-btn" id="pbtn" onclick="runFull()">↗ Run full pipeline</button>
+    </div>
+
+  </div>
+</div><!-- /pg-db -->
+
+<script>
+// ══ ONBOARDING STATE
+let curStep=1, selDom='defense', selAgents=new Set(['heal','refactor','qa','sec']);
+let cfg={};
+
+function selDomain(el){
+  document.querySelectorAll('.dc').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel'); selDom=el.dataset.d;
+}
+function togAgent(el){
+  const ag=el.dataset.ag;
+  el.classList.toggle('sel');
+  el.querySelector('.ac-dot').style.background=el.classList.contains('sel')?'var(--purple)':'var(--ink4)';
+  el.classList.contains('sel')?selAgents.add(ag):selAgents.delete(ag);
+}
+function goStep(n){
+  if(n===2&&!document.getElementById('pname').value.trim()){
+    const fi=document.getElementById('pname');
+    fi.style.borderColor='var(--red)'; fi.focus();
+    setTimeout(()=>fi.style.borderColor='',1400); return;
+  }
+  document.getElementById('obs'+curStep).classList.remove('active');
+  curStep=n;
+  document.getElementById('obs'+n).classList.add('active');
+  document.querySelectorAll('.step-num').forEach((s,i)=>{
+    s.classList.remove('active','done');
+    if(i+1<n){s.classList.add('done');s.textContent='✓';}
+    else if(i+1===n){s.classList.add('active');s.textContent=i+1;}
+    else s.textContent=i+1;
+  });
+  if(n===3)buildReview();
+}
+function buildReview(){
+  const name=document.getElementById('pname').value||'rocket-sim';
+  const desc=document.getElementById('pdesc').value||'(no description)';
+  document.getElementById('rv-proj').textContent=name;
+  const dm={defense:'Defense · Critical',medical:'Medical · Critical',aerospace:'Aerospace · High',standard:'Standard · Normal'};
+  const dc={defense:'var(--red)',medical:'#D85A30',aerospace:'var(--amber)',standard:'var(--green)'};
+  const dv=document.getElementById('rv-dom');
+  dv.textContent=dm[selDom]||selDom; dv.style.color=dc[selDom]||'var(--ink)';
+  document.getElementById('rv-desc').textContent=desc.slice(0,200)+(desc.length>200?'...':'');
+  const an={heal:'Self-Healing',refactor:'Refactor',qa:'QA+Docs',sec:'Security',git:'Deploy',docs:'Docs'};
+  const ra=document.getElementById('rv-agents'); ra.innerHTML='';
+  selAgents.forEach(a=>{
+    const s=document.createElement('span');
+    s.style.cssText='font-size:10px;font-family:var(--fm);padding:3px 8px;border-radius:3px;background:var(--purple-lt);color:var(--purple-dk)';
+    s.textContent=an[a]||a; ra.appendChild(s);
+  });
+}
+function launch(){
+  cfg={project:document.getElementById('pname').value||'rocket-sim',desc:document.getElementById('pdesc').value,domain:selDom,agents:new Set(selAgents)};
+  const dm={defense:'Defense · Critical',medical:'Medical · Critical',aerospace:'Aerospace · High',standard:'Standard · Normal'};
+  document.getElementById('db-pname').textContent=cfg.project;
+  document.getElementById('term-pname').textContent=cfg.project;
+  document.getElementById('mm-proj').textContent=cfg.project;
+  document.getElementById('db-dtxt').textContent=dm[cfg.domain]||cfg.domain;
+  const pill=document.getElementById('db-dpill');
+  const dot=pill.querySelector('.dp-dot');
+  pill.className='domain-pill';
+  if(cfg.domain==='defense'||cfg.domain==='medical'){pill.classList.add('crit');dot.style.background='var(--red)';}
+  else if(cfg.domain==='aerospace'){pill.classList.add('high');dot.style.background='var(--amber)';}
+  else{pill.classList.add('norm');dot.style.background='var(--green)';}
+  const md=document.getElementById('mm-dom');
+  md.textContent=(dm[cfg.domain]||cfg.domain).toLowerCase();
+  md.className='mv'+(cfg.domain==='defense'||cfg.domain==='medical'?' e':cfg.domain==='aerospace'?' w':' ok');
+  document.getElementById('pg-ob').classList.add('hidden');
+  document.getElementById('pg-db').classList.remove('hidden');
+  // boot global memory with config
+  initGlobalMemory();
+  setTimeout(()=>{
+    log('sys','SYS','bigO factory initialised · '+cfg.project+' · '+(dm[cfg.domain]||cfg.domain));
+    log('sys','SYS','Agents loaded: '+[...cfg.agents].join(', '),350);
+    log('info','INFO','Dual-memory context ready — before.json vs after.json loaded',700);
+    log('diff','DIFF','2 missing links detected in after.json — ready to run',1050);
+    log('info','INFO','Voice input active. Type a command or click ↗ Run pipeline',1400);
+  },100);
+}
+function goBack(){
+  document.getElementById('pg-db').classList.add('hidden');
+  document.getElementById('pg-ob').classList.remove('hidden');
+  resetAll(); goStep(1);
+}
+
+// ══ GLOBAL MEMORY INIT
+let pipelineRuns=0, totalHeals=0, totalRefactors=0, totalPRs=0;
+function initGlobalMemory(){
+  const dm={defense:'Defense · Critical',medical:'Medical · Critical',aerospace:'Aerospace · High',standard:'Standard · Normal'};
+  const an={heal:'Self-Healing',refactor:'Refactor',qa:'QA+Docs',sec:'Security',git:'Deploy',docs:'Docs'};
+  const sid='ses_'+Math.random().toString(36).slice(2,10);
+  document.getElementById('gmem-session').textContent=sid;
+  document.getElementById('gmem-project').textContent=cfg.project||'rocket-sim';
+  const gd=document.getElementById('gmem-domain');
+  gd.textContent=(dm[cfg.domain]||cfg.domain).toLowerCase();
+  gd.className='mem-row-val'+(cfg.domain==='defense'||cfg.domain==='medical'?' e':cfg.domain==='aerospace'?' w':' ok');
+  document.getElementById('gmem-agents').textContent=[...cfg.agents].map(a=>an[a]||a).join(', ');
+  // activate the correct project tab
+  const projName=cfg.project||'rocket-sim';
+  const tabs=document.querySelectorAll('.pmt');
+  let found=false;
+  tabs.forEach(t=>{if(t.dataset.proj===projName){t.classList.add('active');found=true;}else t.classList.remove('active');});
+  document.querySelectorAll('.proj-mem-pane').forEach(p=>p.classList.remove('active'));
+  const targetPane=document.getElementById('pmp-'+projName);
+  if(targetPane) targetPane.classList.add('active');
+  updateMemTs();
+  // show memory badge
+  const mb4=document.getElementById('mb4');mb4.style.display='inline';mb4.textContent='live';
+}
+
+function updateMemTs(){
+  const now=new Date();
+  const ts=now.toLocaleTimeString();
+  document.getElementById('mem-global-ts').textContent='Last updated: '+ts;
+}
+
+function updateGlobalMemory(key,val,cls){
+  const el=document.getElementById('gmem-'+key); if(!el)return;
+  el.textContent=val;
+  el.className='mem-row-val'+(cls?' '+cls:'');
+  updateMemTs();
+}
+
+function updateProjMemory(proj,key,val,cls){
+  const el=document.getElementById('pmem-'+proj+'-'+key); if(!el)return;
+  el.textContent=val;
+  el.className='mem-row-val'+(cls?' '+cls:'');
+  updateMemTs();
+}
+
+// ══ PROJECT MEMORY TAB SWITCH
+function swProjMem(el){
+  document.querySelectorAll('.pmt').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.proj-mem-pane').forEach(p=>p.classList.remove('active'));
+  const pane=document.getElementById('pmp-'+el.dataset.proj);
+  if(pane) pane.classList.add('active');
+}
+
+// ══ DASHBOARD STATE
+let running=false, micOn=false, codeGen=false, secGen=false;
+
+function swTab(name,el){
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab,.sbi').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tp-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(el&&el.classList.contains('sbi'))el.classList.add('active');
+  else document.querySelectorAll('.sbi').forEach(s=>{if(s.textContent.toLowerCase().includes(name.slice(0,4)))s.classList.add('active');});
+}
+
+function log(type,tag,msg,delay=0){
+  setTimeout(()=>{
+    const t=document.getElementById('terminal'); if(!t)return;
+    const now=new Date();
+    const ts=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+    const d=document.createElement('div');
+    d.className='ll';
+    d.innerHTML=`<span class="lts">${ts}</span><span class="ltag tag-${type}">[${tag}]</span><span class="lmsg">${msg}</span>`;
+    t.appendChild(d); t.scrollTop=t.scrollHeight;
+    // mirror important logs to global memory
+    if(tag==='CMD') updateGlobalMemory('cmd',msg.replace('> ',''),'dim');
+  },delay);
+}
+
+function setAg(id,state,txt){
+  const c=document.getElementById('ag-'+id);
+  const s=document.getElementById('st-'+id);
+  if(!c||!s)return;
+  c.className='ag'; s.className='ast';
+  if(state==='running'){c.classList.add('running');s.classList.add('sr');}
+  else if(state==='done'){c.classList.add('done');s.classList.add('sd');}
+  else if(state==='warn'){c.classList.add('warn');s.classList.add('sw');}
+  else if(state==='blocked'){s.classList.add('sb2');}
+  else{s.classList.add('si');}
+  s.textContent=txt||state;
+}
+function setP(pct,lbl){
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('ppct').textContent=Math.round(pct)+'%';
+  document.getElementById('plbl').textContent=lbl||'Running...';
+}
+function setM(k,v,cls=''){
+  const e=document.getElementById('mm-'+k); if(!e)return;
+  e.textContent=v; e.className='mv'+(cls?' '+cls:'');
+}
+function disBtn(){document.getElementById('rbtn').disabled=true;document.getElementById('pbtn').disabled=true;}
+function enBtn(){document.getElementById('rbtn').disabled=false;document.getElementById('pbtn').disabled=false;}
+
+function injectCmd(cmd){
+  if(running)return;
+  document.getElementById('vi').value=cmd;
+  log('info','CMD','> '+cmd);
+  document.getElementById('vi').value='';
+  const l=cmd.toLowerCase();
+  if(l.includes('regression')||l.includes('diff'))runRegOnly();
+  else if(l.includes('refactor')||l.includes('spaghetti'))runRefOnly();
+  else if(l.includes('security')||l.includes('scan'))runSecOnly();
+  else if(l.includes('deploy')||l.includes('github'))runDeployOnly();
+  else runFull();
+}
+
+function togMic(){
+  micOn=!micOn;
+  const btn=document.getElementById('mic');
+  btn.classList.toggle('rec',micOn);
+  if(micOn){
+    log('info','MIC','Listening...');
+    setTimeout(()=>{
+      if(micOn){
+        const cmd='run full pipeline on '+(cfg.project||'rocket-sim');
+        log('info','MIC','Heard: "'+cmd+'"');
+        micOn=false; btn.classList.remove('rec');
+        setTimeout(()=>runFull(),400);
+      }
+    },2100);
+  }
+}
+
+// ── diff helpers
+function afterBroken(){
+  document.getElementById('after-panel').innerHTML=`
+    <div><span class="jk">"project"</span>: <span class="jv">"rocket-sim",</span></div>
+    <div><span class="jk">"domain"</span>: <span class="jv">"defense-critical",</span></div>
+    <div><span class="jk">"ignition"</span>: <span class="jv">true,</span></div>
+    <div><span class="jk">"thrust_calc"</span>: <span class="jv">"fn_thrust_v2",</span></div>
+    <div><span class="jk">"abort_link"</span>: <span class="jm">"fn_abort_handler"</span><span class="jt m"> ← MISSING</span></div>
+    <div><span class="jk">"telemetry"</span>: <span class="jm">"fn_telemetry_stream"</span><span class="jt m"> ← MISSING</span></div>
+    <div><span class="jk">"fuel_monitor"</span>: <span class="jv">"fn_fuel_watchdog",</span></div>
+    <div><span class="jk">"checksum"</span>: <span class="jc">"b2d9e4f7a3..."</span><span class="jt c"> ← changed</span></div>`;
+  document.getElementById('after-badge').className='dp-b e';
+  document.getElementById('after-badge').textContent='2 links missing';
+}
+function afterHealed(){
+  document.getElementById('after-panel').innerHTML=`
+    <div><span class="jk">"project"</span>: <span class="jv">"rocket-sim",</span></div>
+    <div><span class="jk">"domain"</span>: <span class="jv">"defense-critical",</span></div>
+    <div><span class="jk">"ignition"</span>: <span class="jv">true,</span></div>
+    <div><span class="jk">"thrust_calc"</span>: <span class="jv">"fn_thrust_v2",</span></div>
+    <div><span class="jk">"abort_link"</span>: <span class="ja">"fn_abort_handler"</span><span class="jt a"> ← restored ✓</span></div>
+    <div><span class="jk">"telemetry"</span>: <span class="ja">"fn_telemetry_stream"</span><span class="jt a"> ← restored ✓</span></div>
+    <div><span class="jk">"fuel_monitor"</span>: <span class="jv">"fn_fuel_watchdog",</span></div>
+    <div><span class="jk">"checksum"</span>: <span class="ja">"c1a2f3b4d5..."</span><span class="jt a"> ← verified ✓</span></div>`;
+  document.getElementById('after-badge').className='dp-b ok';
+  document.getElementById('after-badge').textContent='all links intact ✓';
+}
+
+// ── code output
+const CODEFILES={
+  'thrust_calc.ts':`<span class="cc">/**\n * thrust_calc.ts — refactored by bigO\n * Complexity: 47 → 6 | Lines: 312 → 68\n * Domain: defense-critical\n */</span>\n\n<span class="ck">import</span> <span class="cp">{ FuelState, ThrustResult }</span> <span class="ck">from</span> <span class="cs">'./types'</span>;\n<span class="ck">import</span> <span class="cp">{ runSafetyChecks }</span> <span class="ck">from</span> <span class="cs">'./safety'</span>;\n\n<span class="cc">/** Compute thrust — pure function, no side-effects */</span>\n<span class="ck">export</span> <span class="cf">function</span> <span class="cm">computeThrust</span>(<span class="cp">fuel: FuelState</span>): <span class="cp">ThrustResult</span> {\n  <span class="ck">if</span> (fuel.pressure < <span class="cv">0.8</span> || fuel.pressure > <span class="cv">1.2</span>)\n    <span class="ck">return</span> { thrust: <span class="cv">0</span>, safe: <span class="cv">false</span>, reason: <span class="cs">'Pressure out of range'</span> };\n\n  <span class="ck">const</span> safety = <span class="cm">runSafetyChecks</span>(fuel);\n  <span class="ck">if</span> (!safety.ok) <span class="ck">return</span> { thrust: <span class="cv">0</span>, safe: <span class="cv">false</span>, reason: safety.reason };\n\n  <span class="ck">return</span> {\n    thrust: fuel.mass * fuel.flowRate * <span class="cv">9.81</span>,\n    safe: <span class="cv">true</span>,\n    confidence: safety.confidence\n  };\n}\n\n<span class="cc">/** Abort handler — restored by self-healing engine */</span>\n<span class="ck">export</span> <span class="cf">const</span> <span class="cm">fn_abort_handler</span> = () => ({\n  status: <span class="cs">'aborted'</span>, ts: Date.<span class="cm">now</span>()\n});\n\n<span class="cc">/** Telemetry stream — restored by self-healing engine */</span>\n<span class="ck">export</span> <span class="cf">const</span> <span class="cm">fn_telemetry_stream</span> = (<span class="cp">data: unknown</span>) => ({\n  streamed: <span class="cv">true</span>, ts: Date.<span class="cm">now</span>(), payload: data\n});`,
+  'safety.ts':`<span class="cc">/**\n * safety.ts — extracted by bigO Refactor Agent\n * All safety-critical validation in one pure module\n */</span>\n\n<span class="ck">const</span> LIMITS = { maxTemp: <span class="cv">3200</span>, minPressure: <span class="cv">0.75</span>, maxFlow: <span class="cv">850</span> };\n\n<span class="ck">export</span> <span class="cf">function</span> <span class="cm">runSafetyChecks</span>(<span class="cp">fuel: FuelState</span>) {\n  <span class="ck">if</span> (fuel.temp > LIMITS.maxTemp)\n    <span class="ck">return</span> { ok: <span class="cv">false</span>, reason: <span class="cs">'Temp exceeds 3200K'</span>, confidence: <span class="cv">0</span> };\n  <span class="ck">if</span> (fuel.pressure < LIMITS.minPressure)\n    <span class="ck">return</span> { ok: <span class="cv">false</span>, reason: <span class="cs">'Pressure below minimum'</span>, confidence: <span class="cv">0</span> };\n  <span class="ck">if</span> (fuel.flowRate > LIMITS.maxFlow)\n    <span class="ck">return</span> { ok: <span class="cv">false</span>, reason: <span class="cs">'Flow rate too high'</span>, confidence: <span class="cv">0</span> };\n  <span class="ck">return</span> { ok: <span class="cv">true</span>, confidence: <span class="cv">0.97</span> };\n}`,
+  'after.json':`{\n  <span class="ck">"project"</span>: <span class="cs">"rocket-sim"</span>,\n  <span class="ck">"domain"</span>: <span class="cs">"defense-critical"</span>,\n  <span class="ck">"ignition"</span>: <span class="cv">true</span>,\n  <span class="ck">"thrust_calc"</span>: <span class="cs">"fn_thrust_v2"</span>,\n  <span class="ck">"abort_link"</span>: <span class="ja">"fn_abort_handler"</span>,\n  <span class="ck">"telemetry"</span>: <span class="ja">"fn_telemetry_stream"</span>,\n  <span class="ck">"fuel_monitor"</span>: <span class="cs">"fn_fuel_watchdog"</span>,\n  <span class="ck">"checksum"</span>: <span class="ja">"c1a2f3b4d5e6"</span>\n}`
+};
+let curFile='thrust_calc.ts';
+function showCode(){
+  document.getElementById('cempty').style.display='none';
+  document.getElementById('cfiles').style.display='flex';
+  const tabs=document.getElementById('cftabs'); tabs.innerHTML='';
+  Object.keys(CODEFILES).forEach(f=>{
+    const t=document.createElement('div');
+    t.className='cft'+(f===curFile?' active':'');
+    t.textContent=f;
+    t.onclick=()=>{curFile=f;document.querySelectorAll('.cft').forEach(x=>x.classList.remove('active'));t.classList.add('active');document.getElementById('cpre').innerHTML=CODEFILES[f];};
+    tabs.appendChild(t);
+  });
+  document.getElementById('cpre').innerHTML=CODEFILES[curFile];
+  const cb=document.getElementById('cb');cb.style.display='inline';cb.textContent='3 files';cb.className='tbadge o';
+  setM('files','3 files generated'); codeGen=true;
+}
+function copyCode(){
+  navigator.clipboard.writeText(document.getElementById('cpre').textContent).catch(()=>{});
+  log('ok','OK','Code copied to clipboard',0);
+}
+function showDocs(){
+  document.getElementById('dempty').style.display='none';
+  const c=document.getElementById('dcontent'); c.style.display='block';
+  c.innerHTML=`
+  <div class="doc-f"><div class="doc-fh"><span class="doc-fn">thrust_calc.ts</span><span class="doc-fb-badge">JSDoc</span></div>
+  <div class="doc-fb">
+    <div class="doc-c">/**</div>
+    <div class="doc-c"> * @module thrust_calc</div>
+    <div class="doc-c"> * @description Core thrust computation for rocket-sim.</div>
+    <div class="doc-c"> *   Refactored by bigO: 312-line monolith → 4 focused functions.</div>
+    <div class="doc-c"> *   Complexity 47 → 6. Domain: defense-critical.</div>
+    <div class="doc-c"> */</div><br>
+    <div> * <span class="doc-p">@function</span> computeThrust</div>
+    <div> * <span class="doc-p">@param</span> {FuelState} fuel - Current fuel state</div>
+    <div> * <span class="doc-r">@returns</span> {ThrustResult} Thrust value + safety status</div>
+    <div> * <span class="doc-p">@throws</span> Never — returns safe:false instead</div>
+  </div></div>
+  <div class="doc-f"><div class="doc-fh"><span class="doc-fn">README.md</span><span class="doc-fb-badge">Markdown</span></div>
+  <div class="doc-fb">
+    <div style="color:var(--ink);font-weight:500;margin-bottom:5px"># rocket-sim · thrust module</div>
+    <div class="doc-c">Auto-generated by bigO · ${new Date().toLocaleDateString()}</div><br>
+    <div>## Changes</div><br>
+    <div>- <span class="doc-r">Restored</span>: abort_link → fn_abort_handler</div>
+    <div>- <span class="doc-r">Restored</span>: telemetry → fn_telemetry_stream</div>
+    <div>- <span class="doc-p">Refactored</span>: thrust_calc() → computeThrust + validatePressure + runSafetyChecks</div>
+    <div>- <span class="doc-p">Security</span>: credential rotated to vault reference</div><br>
+    <div>## Complexity &nbsp; <span style="color:var(--red)">47</span> → <span style="color:var(--green)">6</span></div>
+  </div></div>`;
+  const db2=document.getElementById('db2');db2.style.display='inline';db2.textContent='ready';db2.className='tbadge o';
+}
+function showSec(){
+  document.getElementById('sempty').style.display='none';
+  const c=document.getElementById('scontent'); c.style.display='block';
+  c.innerHTML=`
+  <div class="sec-sum">
+    <div class="sec-c"><div class="sec-n" style="color:var(--red)">0</div><div class="sec-l">Critical</div></div>
+    <div class="sec-c"><div class="sec-n" style="color:var(--amber)">0</div><div class="sec-l">High</div></div>
+    <div class="sec-c"><div class="sec-n" style="color:var(--blue)">1</div><div class="sec-l">Medium</div></div>
+    <div class="sec-c"><div class="sec-n" style="color:var(--green)">✓</div><div class="sec-l">Gate: PASS</div></div>
+  </div>
+  <div class="sec-item">
+    <span class="sev m">MED</span>
+    <div><div class="sec-it">Hardcoded credential — auto-remediated</div>
+    <div class="sec-id">config/launch.env:47 contained a raw token. bigO rotated to vault: <code style="font-family:var(--fm);font-size:10px;background:var(--off);padding:1px 4px;border-radius:3px">process.env.LAUNCH_TOKEN</code></div></div>
+  </div>
+  <div class="sec-item">
+    <span class="sev l">INFO</span>
+    <div><div class="sec-it">Checksum integrity verified</div>
+    <div class="sec-id">After self-healing, checksum recalculated and cryptographically verified: c1a2f3b4d5e6</div></div>
+  </div>
+  <div class="sec-item" style="border-color:var(--green)">
+    <span class="sev l">PASS</span>
+    <div><div class="sec-it">All critical vectors clean</div>
+    <div class="sec-id">Buffer overflow, injection, auth bypass, data exposure — all clear across 23 modules.</div></div>
+  </div>`;
+  const sb3=document.getElementById('sb3');sb3.style.display='inline';sb3.textContent='1 fixed';sb3.className='tbadge w';
+  secGen=true;
+}
+
+// ══ PIPELINE RUNS
+function resetAll(){
+  running=false; codeGen=false; secGen=false;
+  document.getElementById('terminal').innerHTML='';
+  ['heal','refactor','qa','sec'].forEach(a=>setAg(a,'idle','idle'));
+  setAg('git','blocked','blocked');
+  setP(0,'Ready'); setM('act','awaiting command'); setM('reg','2 links missing','w'); setM('files','none yet');
+  document.getElementById('pbtn').className='pipe-btn';
+  document.getElementById('pbtn').textContent='↗ Run full pipeline';
+  document.getElementById('pbtn').disabled=false;
+  document.getElementById('term-st').textContent='idle';
+  document.getElementById('cempty').style.display='flex';
+  document.getElementById('cfiles').style.display='none';
+  document.getElementById('dempty').style.display='flex';
+  document.getElementById('dcontent').style.display='none';
+  document.getElementById('sempty').style.display='flex';
+  document.getElementById('scontent').style.display='none';
+  ['cb','db2','sb3'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('pr-btn').style.display='none';
+  afterBroken(); enBtn();
+  // reset project memory for rocket-sim
+  updateProjMemory('rs','reg','2 links missing','w');
+  updateProjMemory('rs','links','abort_link, telemetry','e');
+  updateProjMemory('rs','cs','b2d9e4f7a3... (tampered)','w');
+  updateProjMemory('rs','heal','never','dim');
+  updateProjMemory('rs','cx','not refactored','dim');
+  updateProjMemory('rs','sec','not run','dim');
+  updateProjMemory('rs','pr','none','dim');
+  updateProjMemory('rs','files','none yet','dim');
+  updateProjMemory('rs','pipe','never run','dim');
+  updateGlobalMemory('secgate','not run','dim');
+  log('sys','SYS','State reset — ready');
+}
+
+function runRegOnly(){
+  if(running)return; running=true; disBtn();
+  setAg('heal','running','scanning'); setP(10,'Diffing...'); setM('act','regression check');
+  updateGlobalMemory('cmd','run regression check','dim');
+  log('diff','DIFF','Comparing before.json → after.json (8 keys)...',0);
+  log('info','INFO','project ✓  domain ✓  ignition ✓  thrust_calc ✓',500);
+  log('warn','WARN','<b>MISSING</b>: abort_link → fn_abort_handler',900);
+  log('crit','CRIT','Safety handler absent — DEFENSE domain violation',1100);
+  log('warn','WARN','<b>MISSING</b>: telemetry → fn_telemetry_stream',1400);
+  log('diff','DIFF','checksum tampered: a8f3c2d9e1 → b2d9e4f7a3',1700);
+  setTimeout(()=>{
+    log('heal','HEAL','<b>2 missing links found</b> — run full pipeline to auto-heal',0);
+    setAg('heal','warn','2 issues'); setP(45,'Awaiting heal'); setM('act','2 links found'); running=false; enBtn();
+  },2200);
+}
+
+function runRefOnly(){
+  if(running)return; running=true; disBtn();
+  setAg('refactor','running','running'); setP(10,'Analysing...');
+  updateGlobalMemory('cmd','refactor spaghetti code','dim');
+  log('diff','DIFF','thrust_calc: 312 lines · complexity 47 · nesting depth 9',0);
+  log('warn','WARN','14 global mutations · no pure functions · no type safety',600);
+  log('heal','HEAL','Extracting: computeThrust, validatePressure, runSafetyChecks',1200);
+  log('qa','QA','14 unit tests generated in parallel — all pass',1800);
+  log('ok','OK','<b>Complexity 47→6 · Lines 312→68</b>',2400);
+  setTimeout(()=>{
+    setAg('refactor','done','done ✓'); setP(65,'Done'); showCode(); showDocs();
+    log('code','CODE','3 output files ready — Code Output tab',0);
+    totalRefactors++;
+    updateGlobalMemory('refactors',totalRefactors,'');
+    updateProjMemory('rs','cx','6 (refactored ✓)','ok');
+    updateProjMemory('rs','files','3 files generated','');
+    swTab('code',null); setM('act','refactor complete'); running=false; enBtn();
+  },2800);
+}
+
+function runSecOnly(){
+  if(running)return; running=true; disBtn();
+  setAg('sec','running','scanning'); setP(10,'Scanning...');
+  updateGlobalMemory('cmd','run security scan','dim');
+  log('sec','SEC','23 modules · CVE database · SAST ruleset',0);
+  log('warn','WARN','Credential found: config/launch.env:47 — auto-rotating to vault',800);
+  log('sec','SEC','Buffer overflow · injection · auth bypass — all clean',1400);
+  log('ok','OK','Security gate: <b>PASS</b> (1 MED auto-fixed)',2000);
+  setTimeout(()=>{
+    setAg('sec','done','done ✓'); setP(70,'Security clear'); showSec();
+    updateGlobalMemory('secgate','PASS · 1 MED auto-fixed','ok');
+    updateProjMemory('rs','sec','PASS · 1 MED auto-fixed','ok');
+    swTab('security',null); setM('act','security scan done'); running=false; enBtn();
+  },2500);
+}
+
+function runDeployOnly(){
+  if(running)return; running=true; disBtn();
+  updateGlobalMemory('cmd','deploy to github','dim');
+  log('sec','SEC','Pre-flight security gate check...',0);
+  setTimeout(()=>{
+    if(!secGen){
+      log('crit','CRIT','Deploy blocked — run security scan first',600);
+      setAg('git','blocked','blocked');
+    } else {
+      setAg('git','running','pushing...'); setP(82,'Pushing...');
+      log('git','GIT','Committing 3 files → feature/bigO-heal branch',600);
+      log('git','GIT','<b>PR #847 opened: "bigO: self-heal + refactor"</b>',1400);
+      setTimeout(()=>{
+        setAg('git','done','PR #847 ✓'); setP(100,'Deployed ✓');
+        document.getElementById('pr-btn').style.display='inline';
+        totalPRs++; updateGlobalMemory('prs',totalPRs+' opened','ok');
+        updateProjMemory('rs','pr','PR #847 opened ✓','ok');
+        log('ok','OK','Done. PR #847 live — reviewers assigned.',0);
+      },2000);
+    }
+    running=false; enBtn();
+  },800);
+}
+
+function runFull(){
+  if(running)return; running=true; disBtn(); afterBroken();
+  ['heal','refactor','qa','sec'].forEach(a=>setAg(a,'idle','idle'));
+  setAg('git','blocked','blocked'); setP(0,'Starting...');
+  const pbtn=document.getElementById('pbtn');
+  pbtn.classList.add('running'); pbtn.textContent='◎ Pipeline running...';
+  document.getElementById('term-st').textContent='running';
+  setM('act','full pipeline started'); swTab('terminal',null);
+  pipelineRuns++; updateGlobalMemory('runs',pipelineRuns,'');
+  updateGlobalMemory('cmd','run full pipeline','dim');
+  const p=cfg.project||'rocket-sim';
+  const d={defense:'DEFENSE',medical:'MEDICAL',aerospace:'AEROSPACE',standard:'STANDARD'}[cfg.domain||'defense'];
+
+  log('sys','SYS','══════════════════════════════',0);
+  log('sys','SYS',`bigO Pipeline · ${p} · ${d}`,60);
+  log('sys','SYS','══════════════════════════════',120);
+  log('info','INFO','Phase 1/5 — Loading dual-memory context...',400);
+  setAg('heal','running','scanning'); setP(6,'Diffing...');
+  log('diff','DIFF','Deep comparison: before.json → after.json (8 keys)',1100);
+  log('info','INFO','project ✓  domain ✓  ignition ✓  thrust_calc ✓',1500);
+  log('warn','WARN','<b>MISSING</b>: abort_link → fn_abort_handler',1900);
+  log('crit','CRIT',`<b>CRITICAL</b>: safety handler absent — ${d} domain`,2100);
+  log('warn','WARN','<b>MISSING</b>: telemetry → fn_telemetry_stream',2400);
+  log('diff','DIFF','checksum changed: a8f3c2d9e1 → b2d9e4f7a3 (integrity alert)',2700);
+  setP(18,'Regression done');
+
+  setTimeout(()=>{
+    log('sys','SYS','Phase 2/5 — Self-Healing Engine',0);
+    setAg('heal','done','done ✓'); setP(24,'Healing...');
+    log('heal','HEAL','Restoring abort_link from memory snapshot',300);
+    log('heal','HEAL','Restoring telemetry from last-good state',700);
+    log('heal','HEAL','Checksum recalculated: c1a2f3b4d5e6 (VERIFIED)',1100);
+    log('heal','HEAL','<b>2 links restored — after.json patched</b>',1500);
+    afterHealed(); setP(32,'Patch applied'); setM('reg','healed — awaiting QA','ok');
+    totalHeals++; updateGlobalMemory('heals',totalHeals,'ok');
+    const now=new Date().toLocaleTimeString();
+    updateProjMemory('rs','reg','healed ✓','ok');
+    updateProjMemory('rs','links','none — all restored','ok');
+    updateProjMemory('rs','cs','c1a2f3b4d5... (verified ✓)','ok');
+    updateProjMemory('rs','heal',now,'ok');
+
+    setTimeout(()=>{
+      log('sys','SYS','Phase 3/5 — Refactor + QA (parallel)',0);
+      setAg('refactor','running','running'); setP(38,'Refactoring...');
+      log('diff','DIFF','thrust_calc: 312 lines · complexity 47 → extracting modules',400);
+      log('heal','HEAL','computeThrust + validatePressure + runSafetyChecks + abort + telemetry',900);
+      setAg('qa','running','generating');
+      log('qa','QA','Generating 14 unit tests in parallel...',1200);
+      log('qa','QA','14 tests pass · 3 integration specs pass',1700);
+      log('heal','HEAL','Complexity 47→6 · Lines 312→68 · PASS',2100);
+      log('qa','QA','Generating JSDoc + README in parallel...',2400);
+      setP(52,'Docs generating...');
+
+      setTimeout(()=>{
+        setAg('refactor','done','done ✓'); setAg('qa','done','done ✓');
+        showCode(); showDocs();
+        totalRefactors++; updateGlobalMemory('refactors',totalRefactors,'');
+        updateProjMemory('rs','cx','6 (refactored ✓)','ok');
+        updateProjMemory('rs','files','3 files generated','');
+        log('code','CODE','<b>3 output files ready</b> — Code Output tab',0);
+        log('qa','QA','<b>Docs complete</b> — Documentation tab',400);
+        setP(60,'Security scanning...');
+
+        setTimeout(()=>{
+          log('sys','SYS','Phase 4/5 — Security Agent',0);
+          setAg('sec','running','scanning');
+          log('sec','SEC','23 modules · CVE · SAST · credential scan',300);
+          log('warn','WARN','Credential config/launch.env:47 — auto-rotating to vault',800);
+          log('sec','SEC','Buffer overflow · injection · auth bypass — clean',1300);
+          log('ok','OK','Security gate: <b>PASS</b> — 1 MED auto-fixed',1800);
+          setP(76,'Security clear');
+
+          setTimeout(()=>{
+            setAg('sec','done','done ✓'); showSec();
+            updateGlobalMemory('secgate','PASS · 1 MED auto-fixed','ok');
+            updateProjMemory('rs','sec','PASS · 1 MED auto-fixed','ok');
+
+            setTimeout(()=>{
+              log('sys','SYS','Phase 5/5 — Deploy Agent',0);
+              setAg('git','running','pushing...'); setP(83,'Pushing...');
+              log('git','GIT','Branch: feature/bigO-heal-'+new Date().toISOString().slice(0,10),300);
+              log('git','GIT','Committing: fix(safety): restore 2 missing handlers',700);
+              log('git','GIT','Committing: refactor(thrust): 312-line → 4 modules',1000);
+              log('git','GIT','Committing: docs: JSDoc + README',1300);
+              log('git','GIT','Committing: security: rotate credential → vault',1600);
+              log('git','GIT','<b>PR #847 opened: "bigO: self-heal + refactor · '+p+'"</b>',2000);
+              log('git','GIT','Reviewers: @lead-engineer @safety-officer',2300);
+              document.getElementById('pr-btn').style.display='inline';
+              setP(97,'PR opened');
+
+              setTimeout(()=>{
+                setAg('git','done','PR #847 ✓'); setP(100,'Complete ✓');
+                setM('act','PR #847 opened on GitHub');
+                totalPRs++; updateGlobalMemory('prs',totalPRs+' opened','ok');
+                updateProjMemory('rs','pr','PR #847 opened ✓','ok');
+                updateProjMemory('rs','pipe',new Date().toLocaleTimeString()+' · complete ✓','ok');
+                log('sys','SYS','══════════════════════════════',0);
+                log('ok','OK','<b>Pipeline complete</b> · 5 phases · all green · PR #847',100);
+                log('sys','SYS','══════════════════════════════',400);
+                document.getElementById('term-st').textContent='complete ✓';
+                document.getElementById('plbl').textContent='Complete ✓';
+                pbtn.classList.remove('running'); pbtn.classList.add('done');
+                pbtn.textContent='✓ Pipeline complete';
+                running=false; enBtn();
+              },2800);
+            },2200);
+          },2100);
+        },1000);
+      },2900);
+    },2000);
+  },3400);
+}
+</script>
+</body>
+</html>
